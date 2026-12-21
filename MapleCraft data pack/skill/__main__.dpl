@@ -785,7 +785,7 @@ namespace skill()
 								execute store result score @s hurt_sound run data get entity @s item.components.minecraft:custom_data.info.hurt_sound
 								# die_sound 這邊不是死亡音效編號，是箱子破壞事件編號 (對應 function 自己播放音效)
 								execute store result score @s die_sound run data get entity @s item.components.minecraft:custom_data.info.die_sound
-								execute store result score @s base_model run data get entity @s item.components.minecraft:custom_model_data
+								execute store result score @s base_model run data get entity @s item.components.minecraft:custom_model_data.floats[0]
 								scoreboard players remove @s base_model 1
 							}
 						}
@@ -1308,7 +1308,7 @@ namespace skill()
 		func schedule_1d()
 		{
 			scoreboard players set #BULLET_ID number 1
-			execute as @e[type=zombified_piglin] run data modify entity @s AngerTime set value 2147483647
+			execute as @e[type=zombified_piglin] run data modify entity @s anger_end_time set value 9223372036854775807L
 		}
 	}
 		
@@ -2144,7 +2144,7 @@ namespace skill()
 		
 		func appear()
 		{
-			data modify entity @s item.components.minecraft:custom_model_data.floats[0] set from entity @s item.components.minecraft:custom_data.bullet_model
+			execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run data get entity @s item.components.minecraft:custom_data.bullet_model
 
 			execute store result score @s max_life run data get entity @s item.components.minecraft:custom_data.merge.interpolation_duration
 			data modify entity @s {} merge from entity @s item.components.minecraft:custom_data.merge
@@ -2257,7 +2257,7 @@ namespace skill()
 			func charge()
 			{
 				# clear 的順序跟取 Inventory nbt 的順序相同，所以照著順序找到的，用下面的條件一定能抓到同一個道具
-				$clear @s minecraft:warped_fungus_on_a_stick[custom_model_data={floats:[$(custom_model_data)f]},custom_data={amount:$(amount)}] 1
+				$clear @s minecraft:warped_fungus_on_a_stick[custom_model_data={floats:[$(custom_model_data)f]},custom_data~{amount:$(amount)}] 1
 				
 				execute if score @s bullet_amount matches 0 if score @s bullet_item matches 21.. run scoreboard players reset @s bullet_item
 				execute if score @s bullet_item matches 1.. run function item:use/consume/weapon/restore/check
@@ -5242,7 +5242,8 @@ namespace skill()
 	
 	func set_mob_target()
 	{
-		data modify entity @s AngryAt set from storage skill:main damage_info.attacker
+		data modify entity @s angry_at set from storage skill:main damage_info.attacker
+		data modify entity @s anger_end_time set value 9223372036854775807L
 		attribute @s minecraft:follow_range base set 40.0
 	}
 	func rand_anger_time() from random().generate(10, 30, "@s anger_time");
@@ -5301,7 +5302,7 @@ namespace skill()
 	
 	func spawn_loot()
 	{
-		execute store result entity 00000000-0000-0001-0000-000000000001 HandItems[0].components.minecraft:custom_data.Enchantments[0].lvl int 1 run scoreboard players get #WORLD_DROP_RATE const
+		execute store result entity 00000000-0000-0001-0000-000000000001 equipment.mainhand.components.minecraft:enchantments."minecraft:looting" int 1 run scoreboard players get #WORLD_DROP_RATE const
 		execute as 00000000-0000-0001-0000-000000000001 run loot spawn ~ ~1 ~ kill @s
 	}
 	

@@ -41,7 +41,7 @@ namespace mob()
 		{
 			execute if data entity @s equipment.head.components.minecraft:custom_data.info.move_frame store result score @s move_frame run data get entity @s equipment.head.components.minecraft:custom_data.info.move_frame
 			execute if data entity @s equipment.head.components.minecraft:custom_data.info.stand_frame store result score @s stand_frame run data get entity @s equipment.head.components.minecraft:custom_data.info.stand_frame
-			execute store result score @s base_model run data get entity @s equipment.head.components.minecraft:custom_model_data
+			execute store result score @s base_model run data get entity @s equipment.head.components.minecraft:custom_model_data.floats[0]
 			
 			data remove entity @s equipment.head.components.minecraft:custom_data.info
 		}

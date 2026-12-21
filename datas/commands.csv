@@ -202,7 +202,7 @@
 186,if score @s map matches 221024500 at @s run function main:test_job/thief/second/assassin
 187,if score @s map matches 221024500 at @s run function main:test_job/thief/second/bandit
 #
-208,run tellraw @s ["\n",{"translate":"text.tip.drop_meso","font":"minecraft:uniform","clickEvent":{"action":"suggest_command","value":"/trigger drop_meso set 10"},"hoverEvent":{"action":"show_text","contents":{"translate":"text.tip.copy_to_chat"}}},"\n",{"translate":"text.meso.own","font":"minecraft:uniform","with":[{"score":{"objective":"meso","name":"@s"}}]}]
+208,run tellraw @s ["\n",{"translate":"text.tip.drop_meso","font":"minecraft:uniform","click_event":{"action":"suggest_command","command":"/trigger drop_meso set 10"},"hover_event":{"action":"show_text","value":{"translate":"text.tip.copy_to_chat"}}},"\n",{"translate":"text.meso.own","font":"minecraft:uniform","with":[{"score":{"objective":"meso","name":"@s"}}]}]
 209,run tellraw @s ["\n",{"translate":"text.npc.maple_administrator.menu.how_to_projectile.response","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
 210,run tellraw @s ["\n",{"translate":"text.npc.maple_administrator.menu.how_to_equip.response","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
 211,run tellraw @s ["\n",{"translate":"text.npc.maple_administrator.menu.how_to_scroll.response","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]

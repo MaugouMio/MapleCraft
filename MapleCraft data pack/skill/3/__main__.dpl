@@ -592,7 +592,7 @@ namespace 3() as virtual
 
 					func base()
 					{
-						execute if score #USED_WEAPON temp matches 18 run data modify entity @s item.tag merge value {appear_delay:8,bullet_model:3201}
+						execute if score #USED_WEAPON temp matches 18 run data modify entity @s item.components.minecraft:custom_data merge value {appear_delay:8,bullet_model:3201}
 						execute store result entity @s item.components.minecraft:custom_data.max_distance int 1 run scoreboard players get #BULLET_DISTANCE temp
 						execute store result entity @s item.components.minecraft:custom_data.bullet_model int 1 run scoreboard players get #GLOBAL bullet_model
 					}

@@ -1,15 +1,16 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:globals.glsl>
 
 uniform sampler2D InSampler;
 uniform sampler2D PrevSampler;
 uniform sampler2D VariableSampler;
 uniform sampler2D JudgeSampler;
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 #define PI 3.1415926535897932384626433832795
 
@@ -40,8 +41,8 @@ vec3 HSVtoRGB(vec3 hsv) {
 vec3 RGBtoHSV(vec3 rgb) {
     vec3 hsv = vec3(0.0);
     hsv.z = max(rgb.r, max(rgb.g, rgb.b));
-    float min = min(rgb.r, min(rgb.g, rgb.b));
-    float c = hsv.z - min;
+    float minVal = min(rgb.r, min(rgb.g, rgb.b));
+    float c = hsv.z - minVal;
 
     if (c != 0.0)
     {

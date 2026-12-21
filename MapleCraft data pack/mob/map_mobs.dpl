@@ -98,7 +98,7 @@ namespace map_mobs() as virtual
 		func check_spawn()
 		{
 			execute unless data entity 00000000-0000-0008-0000-000000000008 item.components.minecraft:custom_data.mob_id run return 0
-			function ARG(_PATH)spawn with entity 00000000-0000-0008-0000-000000000008 item.tag
+			function ARG(_PATH)spawn with entity 00000000-0000-0008-0000-000000000008 item.components.minecraft:custom_data
 		}
 		
 		func spawn()
@@ -162,10 +162,10 @@ namespace map_mobs() as virtual
 				
 			i = 0
 			for mob in available_mobs:
-				print(f"item replace block ~ ~1 ~ container.{i} with minecraft:stick[] 64")
+				print(f"item replace block ~ ~1 ~ container.{i} with minecraft:stick[{itemDatas[mob[1]]}] 64")
 				i += 1
 			for mob in available_bosses:
-				print(f"item replace block ~ ~1 ~ container.{i} with minecraft:stick[] 64")
+				print(f"item replace block ~ ~1 ~ container.{i} with minecraft:stick[{itemDatas[mob[1]]}] 64")
 				i += 1
 			```
 		}

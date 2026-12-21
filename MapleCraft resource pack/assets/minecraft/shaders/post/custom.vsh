@@ -1,11 +1,13 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:globals.glsl>
+#include <minecraft:fullscreen_triangle.glsl>
 
 uniform sampler2D VariableSampler;
 uniform sampler2D JudgeSampler;
 
-out vec2 texCoord;
+layout(location = 0) out vec2 texCoord;
 
 #define PI 3.1415926535897932384626433832795
 
@@ -14,13 +16,13 @@ out vec2 texCoord;
 #define VAR_SHAKE_FRAME 2.0
 
 int getVar(sampler2D sampler, float id) {
-	vec4 var_color = texture(sampler, vec2((id + 0.5) * 0.01, 0.0));
+	vec4 var_color = textureLod(sampler, vec2((id + 0.5) * 0.01, 0.0), 0.0);
 	return int(var_color.r * 255.0)/4*4096 + int(var_color.g * 255.0)/4*64 + int(var_color.b * 255.0)/4;
 }
 
-void main(){
-    vec2 uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-    vec4 pos = vec4(uv * vec2(2, 2) + vec2(-1, -1), 0, 1);
+void main() {
+    vec2 position = fullscreen_triangle_position();
+    vec2 uv = position * 0.5 + 0.5;
 
 	// ====================================================
 	int fps = getVar(VariableSampler, VAR_FPS) * 5 / 4;
@@ -28,7 +30,7 @@ void main(){
 		fps = 60;
 	
 	vec2 offset = vec2(0.0, 0.0);
-	vec2 scaledPos = pos.xy;
+	vec2 scaledPos = position;
 	int shake_frame = getVar(VariableSampler, VAR_SHAKE_FRAME);
 	float anim_time = float(shake_frame) / float(fps);
 	if (anim_time > 0.0)
@@ -39,13 +41,18 @@ void main(){
 		offset = vec2(r * cos(theta), r * sin(theta));
 		
 		if (anim_time < 1.4)
-			scaledPos = pos.xy * 1.1;
+			scaledPos = position * 1.1;
 		else
-			scaledPos = pos.xy * (2.5 - anim_time);
+			scaledPos = position * (2.5 - anim_time);
 	}
 	// ====================================================
-	
-    gl_Position = vec4(scaledPos + offset, 0.2, 1.0);
+
+    #ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
+    float z = 0.0;
+    #else
+    float z = -1.0;
+    #endif
+    gl_Position = vec4(scaledPos + offset, z, 1.0);
 
     texCoord = uv;
 }

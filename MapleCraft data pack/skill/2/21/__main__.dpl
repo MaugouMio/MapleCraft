@@ -601,7 +601,7 @@ namespace 21() as virtual
 				function ARG(_PATH)sqrt_speed/run
 				scoreboard players operation #SPEED_RATE temp -= #1000 const
 
-				execute store result entity @s equipment.head.components.minecraft:custom_data.AttributeModifiers[{Name:"slow"}].Amount float 0.001 run scoreboard players get #SPEED_RATE temp
+				execute store result entity @s equipment.head.components.minecraft:attribute_modifiers[{id:"minecraft:slow"}].amount double 0.001 run scoreboard players get #SPEED_RATE temp
 				
 				scoreboard players add #FOUND_ENEMY temp 1
 			}
@@ -647,7 +647,7 @@ namespace 21() as virtual
 				func reset()
 				{
 					scoreboard players reset @s 2101003_time
-					data modify entity @s equipment.head.components.minecraft:custom_data.AttributeModifiers[{Name:"slow"}].Amount set value 0
+					data modify entity @s equipment.head.components.minecraft:attribute_modifiers[{id:"minecraft:slow"}].amount set value 0.0d
 					execute on passengers run scoreboard players reset @s[type=interaction] 2101003_time
 				}
 			}

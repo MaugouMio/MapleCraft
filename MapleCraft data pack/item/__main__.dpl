@@ -16,10 +16,10 @@ namespace use_equip_template(equip) as virtual
 	
 	func get_ori_equip_stats()
 	{
-		execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).str
-		execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).dex
-		execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).int
-		execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).luk
+		execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).minecraft:custom_data.str
+		execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).minecraft:custom_data.dex
+		execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).minecraft:custom_data.int
+		execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.ARG(equip).minecraft:custom_data.luk
 	}
 	
 	func equip()
@@ -183,7 +183,7 @@ namespace item()
 		func set_owner()
 		{
 			data modify entity @s Owner set from storage item:main picker
-			data modify entity @s pickup_delay set value 0s
+			data modify entity @s PickupDelay set value 0s
 			# 限制一次撿一個
 			scoreboard players set #PICKED temp 1
 		}
@@ -209,13 +209,13 @@ namespace item()
 			# set meso
 			execute if data entity @s Item{id:"minecraft:diamond"} run function ARG(_PATH)set_meso
 			# skill items can not pick back
-			execute if data entity @s Item{components:{custom_data:{skill:1b}}} run kill @s
+			execute if data entity @s Item{components:{"minecraft:custom_data":{skill:1b}}} run kill @s
 			# set loot item
 			execute unless data entity @s Thrower unless data entity @s Owner run function ARG(_PATH)loot
 			# player drop items
 			execute if entity @s[tag=!loot_item] run function ARG(_PATH)new_player_drop
 			
-			data modify entity @s age set value 2400
+			data modify entity @s Age set value 2400
 			tag @s[tag=!loot_item] add checked
 		}
 		
@@ -223,7 +223,7 @@ namespace item()
 		{
 			scoreboard players set #GLOBAL temp 0
 			# no_trade item can not be picked up by other players
-			execute if data entity @s Item{components:{custom_data:{no_trade:1b}}} run scoreboard players set #GLOBAL temp 1
+			execute if data entity @s Item{components:{"minecraft:custom_data":{no_trade:1b}}} run scoreboard players set #GLOBAL temp 1
 			execute if score #GLOBAL temp matches 1 run data modify entity @s Owner set from entity @s Thrower
 			
 			execute if score #GLOBAL temp matches 0 run function ARG(_PATH)set_player_drop
@@ -231,8 +231,8 @@ namespace item()
 		
 		func set_player_drop()
 		{
-			execute if data entity @s Item{components:{custom_data:{dummy:1b}}} run tag @s add pq_player
-			data modify entity @s pickup_delay set value 32767s
+			execute if data entity @s Item{components:{"minecraft:custom_data":{dummy:1b}}} run tag @s add pq_player
+			data modify entity @s PickupDelay set value 32767s
 			tag @s add player_drop
 		}
 		
@@ -248,7 +248,7 @@ namespace item()
 			# data modify entity @s Owner set from storage skill:main damage_info.attacker
 			# tag @s add loot_item
 			
-			data modify entity @s pickup_delay set value 32767s
+			data modify entity @s PickupDelay set value 32767s
 			
 			# 避免大量掉落物同時播放音效
 			execute if score #DROP_SOUND temp matches 1 run playsound minecraft:game.drop_item player @a ~ ~ ~ 1 1 0
@@ -259,7 +259,7 @@ namespace item()
 		{
 			func check()
 			{
-				execute store result score #GLOBAL temp run data get entity @s age
+				execute store result score #GLOBAL temp run data get entity @s Age
 				execute if score #GLOBAL temp matches 4800.. run function ARG(_PATH)free
 			}
 			
@@ -353,7 +353,7 @@ namespace item()
 
 			func summon_item()
 			{
-				$summon item ~ ~ ~ {Item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[1f]}}},Motion:[$(x)d,0.45d,$(z)d],age:2400,pickup_delay:-32767s,Tags:["checked","new"]}
+				$summon item ~ ~ ~ {Item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[1f]}}},Motion:[$(x)d,0.45d,$(z)d],Age:2400,PickupDelay:32767s,Tags:["checked","new"]}
 			}
 
 			func item_setting()
@@ -391,7 +391,7 @@ namespace item()
 			
 			func execute()
 			{
-				execute store result score #GLOBAL temp run data get storage item:main picked_meso[0].components.minecraft:custom_model_data
+				execute store result score #GLOBAL temp run data get storage item:main picked_meso[0].components.minecraft:custom_model_data.floats[0]
 				execute store result score #ITEM_COUNT temp run data get storage item:main picked_meso[0].count
 				data remove storage item:main picked_meso[0]
 				
@@ -616,7 +616,7 @@ namespace item()
 			{
 				func check()
 				{
-					execute store result score #EQUIP_TYPE temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.equip_type
+					execute store result score #EQUIP_TYPE temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.equip_type
 					scoreboard players set #EQUIP_STR temp 0
 					scoreboard players set #EQUIP_DEX temp 0
 					scoreboard players set #EQUIP_INT temp 0
@@ -631,18 +631,18 @@ namespace item()
 				
 				func overall_check()
 				{
-					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.str
-					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.dex
-					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.int
-					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.luk
+					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.str
+					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.dex
+					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.int
+					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.luk
 				}
 				
 				func pants_check()
 				{
-					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.str
-					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.dex
-					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.int
-					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.luk
+					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.str
+					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.dex
+					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.int
+					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.luk
 				}
 	
 				func equip()
@@ -659,7 +659,7 @@ namespace item()
 					
 					# equip new pants
 					item replace block 250 1 0 container.0 with minecraft:carved_pumpkin
-					data modify block 250 1 0 Items[0].components.minecraft:custom_data set from entity @s equipment.head.components.minecraft:custom_data
+					data modify block 250 1 0 Items[0].components set from entity @s equipment.head.components
 					data modify block 250 1 0 Items[0].components.minecraft:custom_data.pants set from storage item:main equip
 					
 					function item:use/equip_numeric/apply
@@ -684,21 +684,21 @@ namespace item()
 				
 				func get_ori_equip_stats()
 				{
-					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.str
-					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.dex
-					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.int
-					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.luk
+					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.str
+					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.dex
+					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.int
+					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.cloth.minecraft:custom_data.luk
 				}
 				
 				func add_pants_numeric()
 				{
-					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.str
+					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.str
 					scoreboard players operation #EQUIP_STR temp += #GLOBAL temp
-					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.dex
+					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.dex
 					scoreboard players operation #EQUIP_DEX temp += #GLOBAL temp
-					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.int
+					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.int
 					scoreboard players operation #EQUIP_INT temp += #GLOBAL temp
-					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.luk
+					execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.pants.minecraft:custom_data.luk
 					scoreboard players operation #EQUIP_LUK temp += #GLOBAL temp
 				}
 	
@@ -716,7 +716,7 @@ namespace item()
 					
 					# equip new ARG(equip)
 					item replace block 250 1 0 container.0 with minecraft:carved_pumpkin
-					data modify block 250 1 0 Items[0].components.minecraft:custom_data set from entity @s equipment.head.components.minecraft:custom_data
+					data modify block 250 1 0 Items[0].components set from entity @s equipment.head.components
 					data modify block 250 1 0 Items[0].components.minecraft:custom_data.cloth set from storage item:main equip
 					
 					function item:use/equip_numeric/apply
@@ -755,18 +755,18 @@ namespace item()
 				
 				func weapon_check()
 				{
-					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.str
-					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.dex
-					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.int
-					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.luk
+					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.str
+					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.dex
+					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.int
+					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.luk
 				}
 				
 				func shield_check()
 				{
-					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.str
-					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.dex
-					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.int
-					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.luk
+					execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.str
+					execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.dex
+					execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.int
+					execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.luk
 				}
 	
 				func equip()
@@ -785,7 +785,7 @@ namespace item()
 					
 					# equip new shield
 					item replace block 250 1 0 container.0 with minecraft:carved_pumpkin
-					data modify block 250 1 0 Items[0].components.minecraft:custom_data set from entity @s equipment.head.components.minecraft:custom_data
+					data modify block 250 1 0 Items[0].components set from entity @s equipment.head.components
 					data modify block 250 1 0 Items[0].components.minecraft:custom_data.shield set from storage item:main equip
 					
 					function item:use/equip_numeric/apply
@@ -837,10 +837,10 @@ namespace item()
 
 			func get_ori_equip_stats()
 			{
-				execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.str
-				execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.dex
-				execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.int
-				execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.luk
+				execute store result score #EQUIP_STR temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.str
+				execute store result score #EQUIP_DEX temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.dex
+				execute store result score #EQUIP_INT temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.int
+				execute store result score #EQUIP_LUK temp run data get entity @s equipment.head.components.minecraft:custom_data.weapon.minecraft:custom_data.luk
 			}
 			
 			func hand_check()
@@ -852,13 +852,13 @@ namespace item()
 			
 			func add_shield_stats()
 			{
-				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.str
+				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.str
 				scoreboard players operation #EQUIP_STR temp += #GLOBAL temp
-				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.dex
+				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.dex
 				scoreboard players operation #EQUIP_DEX temp += #GLOBAL temp
-				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.int
+				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.int
 				scoreboard players operation #EQUIP_INT temp += #GLOBAL temp
-				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.luk
+				execute store result score #GLOBAL temp run data get entity @s equipment.head.components.minecraft:custom_data.shield.minecraft:custom_data.luk
 				scoreboard players operation #EQUIP_LUK temp += #GLOBAL temp
 			}
 			
@@ -890,7 +890,7 @@ namespace item()
 				
 				# equip new weapon
 				item replace block 250 1 0 container.0 with minecraft:carved_pumpkin
-				data modify block 250 1 0 Items[0].components.minecraft:custom_data set from entity @s equipment.head.components.minecraft:custom_data
+				data modify block 250 1 0 Items[0].components set from entity @s equipment.head.components
 				data modify block 250 1 0 Items[0].components.minecraft:custom_data.weapon set from storage item:main equip
 				
 				execute store result score @s weapon_type run data get storage item:main equip.minecraft:custom_data.equip_type
@@ -959,7 +959,7 @@ namespace item()
 					execute if score #RAND_RESULT number < #SCROLL_CHANCE temp run function ARG(_PATH)success
 					execute unless score #RAND_RESULT number < #SCROLL_CHANCE temp run function ARG(_PATH)fail
 					
-					item replace entity @s weapon.offhand from block 250 1 0 container.0
+					item override entity @s weapon.offhand from block 250 1 0 container.0
 					item modify entity @s weapon.mainhand item:consume
 				}
 				
@@ -1545,7 +1545,7 @@ namespace item()
 			{
 				data merge entity @s {item:{id:"minecraft:diamond_hoe",count:1,components:{custom_model_data:{floats:[0f]}}},Tags:["chair"],transformation:{translation:[0.0f,0.05f,0.0f]}}
 				data modify entity @s shadow_radius set from storage item:main chair.shadow
-				data modify entity @s item.components.minecraft:custom_model_data.floats[0] set from storage item:main chair.id
+				execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run data get storage item:main chair.id
 				data modify entity @s item.components.minecraft:custom_data.hp set from storage item:main chair.hp
 				
 				data modify entity @s transformation.left_rotation set from storage main:main rotation
@@ -1585,7 +1585,7 @@ namespace item()
 			func run()
 			{
 				execute store result score #GLOBAL temp run data get entity @s SelectedItem.components.minecraft:custom_data.price
-				execute store result score #AMOUNT_LEFT temp run data get entity @s SelectedItem.Count
+				execute store result score #AMOUNT_LEFT temp run data get entity @s SelectedItem.count
 				scoreboard players operation #GLOBAL temp *= #AMOUNT_LEFT temp
 				scoreboard players operation @s meso += #GLOBAL temp
 				item replace entity @s weapon.mainhand with minecraft:air
@@ -1598,7 +1598,7 @@ namespace item()
 		{
 			func check()
 			{
-				execute store result score #USING_ITEM temp run data get entity @s[nbt={SelectedItem:{id:"minecraft:warped_fungus_on_a_stick"}}] SelectedItem.components.minecraft:custom_model_data
+				execute store result score #USING_ITEM temp run data get entity @s[nbt={SelectedItem:{id:"minecraft:warped_fungus_on_a_stick"}}] SelectedItem.components.minecraft:custom_model_data.floats[0]
 				execute if score #USING_ITEM temp matches 1..20 run function ARG(_PATH)check_amount
 			}
 			
@@ -1637,7 +1637,7 @@ namespace item()
 				scoreboard players operation @s meso -= #GLOBAL temp
 				
 				item replace block 250 1 0 container.0 with minecraft:warped_fungus_on_a_stick
-				data modify block 250 1 0 Items[0].components.minecraft:custom_data set from entity @s SelectedItem.components.minecraft:custom_data
+				data modify block 250 1 0 Items[0].components set from entity @s SelectedItem.components
 				execute store result block 250 1 0 Items[0].components.minecraft:custom_data.amount int 1 run scoreboard players operation #AMOUNT_MAX temp += #AMOUNT_LEFT temp
 				
 				data modify block 250 0 0 front_text.messages[0] set value {"translate":"item.notice.weapon.left","with":[{"score":{"name":"#AMOUNT_MAX","objective":"temp"}}],"color":"white","italic":false,"font":"minecraft:uniform"}

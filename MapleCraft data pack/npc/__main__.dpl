@@ -31,9 +31,8 @@ namespace npc()
 			{
 				# check slot
 				execute store result score #GLOBAL temp run data get entity @s Inventory
-				execute if data entity @s equipment.offhand run scoreboard players remove #GLOBAL temp 1
-				execute if score #GLOBAL temp matches 38 run tellraw @s ["\n",{"translate":"text.npc.gachapon.require_slot","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
-				execute if score #GLOBAL temp matches ..37 run function ARG(_PATH)check_ticket
+				execute if score #GLOBAL temp matches 36.. run tellraw @s ["\n",{"translate":"text.npc.gachapon.require_slot","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
+				execute if score #GLOBAL temp matches ..35 run function ARG(_PATH)check_ticket
 			}
 			
 			func check_ticket()
@@ -47,7 +46,7 @@ namespace npc()
 			{
 				data remove block 250 1 0 Items[]
 				loot replace block 250 1 0 container.0 loot main:gachapon
-				execute store result score #GLOBAL temp run data get block 250 1 0 Items[0].Count
+				execute store result score #GLOBAL temp run data get block 250 1 0 Items[0].count
 				execute if score #GLOBAL temp matches 1 run tellraw @s {"translate":"text.npc.gachapon.get","font":"minecraft:uniform","with":[{"nbt":"Items[0].components.minecraft:custom_name","block":"250 1 0","interpret":true}]}
 				execute if score #GLOBAL temp matches 2.. run tellraw @s {"translate":"text.npc.gachapon.get_multiple","font":"minecraft:uniform","with":[{"score":{"objective":"temp","name":"#GLOBAL"}},{"nbt":"Items[0].components.minecraft:custom_name","block":"250 1 0","interpret":true}]}
 				loot give @s mine 250 1 0 minecraft:air[custom_data={modify_player:1b}]
@@ -310,7 +309,7 @@ namespace npc()
 				
 				tellraw @s {"translate":"text.quest.item_gain","font":"minecraft:uniform","color":"gray","with":[{"translate":"item.consume.2010000"}]}
 				```
-				print(f"give @s minecraft:ender_eye[]")
+				print(f"give @s minecraft:ender_eye[{itemDatas[20504]}]")
 				```
 				tellraw @s ["\n",{"translate":"text.quest.tutorial.roger.apple","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
 				scoreboard players set @s tutorial 2
@@ -383,7 +382,7 @@ namespace npc()
 			{
 				tellraw @s {"translate":"text.quest.item_gain","font":"minecraft:uniform","color":"gray","with":[{"translate":"weapon.dagger.5"}]}
 				```
-				print(f"give @s minecraft:warped_fungus_on_a_stick[]")
+				print(f"give @s minecraft:warped_fungus_on_a_stick[{itemDatas[416]}]")
 				```				
 				tellraw @s ["\n",{"translate":"text.quest.tutorial.roger.equip","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
 				scoreboard players set @s tutorial 9
@@ -448,7 +447,7 @@ namespace npc()
 			func relax_chair()
 			{
 				```
-				print(f"give @s minecraft:warped_fungus_on_a_stick[]")
+				print(f"give @s minecraft:warped_fungus_on_a_stick[{itemDatas[32001]}]")
 				```
 				tellraw @s {"translate":"text.quest.item_gain","font":"minecraft:uniform","color":"gray","with":[{"translate":"item.install.3010000"}]}
 				

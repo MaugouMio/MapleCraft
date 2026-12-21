@@ -798,10 +798,10 @@ namespace mob_skill() as virtual
 	
 	func write_target_uuid()
 	{
-		execute store result score #GLOBAL uuid0 run data get entity @s Passengers[0].AngryAt[0]
-		execute store result score #GLOBAL uuid1 run data get entity @s Passengers[0].AngryAt[1]
-		execute store result score #GLOBAL uuid2 run data get entity @s Passengers[0].AngryAt[2]
-		execute store result score #GLOBAL uuid3 run data get entity @s Passengers[0].AngryAt[3]
+		execute store result score #GLOBAL uuid0 run data get entity @s Passengers[0].angry_at[0]
+		execute store result score #GLOBAL uuid1 run data get entity @s Passengers[0].angry_at[1]
+		execute store result score #GLOBAL uuid2 run data get entity @s Passengers[0].angry_at[2]
+		execute store result score #GLOBAL uuid3 run data get entity @s Passengers[0].angry_at[3]
 	}
 	
 	func record_target_uuid()

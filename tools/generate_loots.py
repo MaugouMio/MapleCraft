@@ -70,7 +70,7 @@ MESO_TEMPLATE = {
 		{
 			"function": "minecraft:set_components",
 			"components": {
-				"tooltip_display": {
+				"minecraft:tooltip_display": {
 					"hide_tooltip": True
 				}
 			}

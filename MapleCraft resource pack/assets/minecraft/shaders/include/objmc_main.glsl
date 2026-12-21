@@ -3,7 +3,7 @@
 
 isCustom = 0;
 transition = 0;
-int corner = gl_VertexID % 4;
+int corner = gl_VertexIndex % 4;
 ivec2 atlasSize = textureSize(Sampler0, 0);
 vec2 onepixel = 1./atlasSize;
 ivec2 uv = ivec2((UV0 * atlasSize));
@@ -215,7 +215,7 @@ if (marker == ivec4(12,34,56,78)) {
                 + vec2(onepixel.x*0.0001*corner,onepixel.y*0.0001*((corner+1)%4));
 				
 	// custom glowing effect
-	ivec3 realVertexTexel = ivec3(texture(Sampler0, texCoord).rgb * 255);
+	ivec3 realVertexTexel = ivec3(textureLod(Sampler0, texCoord, 0.0).rgb * 255);
 	if (realVertexTexel == ivec3(1,3,5))
 		lightColor = vec4(1);
 }
