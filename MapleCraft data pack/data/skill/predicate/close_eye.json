@@ -1,8 +1,8 @@
 {
-  "condition": "minecraft:any_of",
+  "type": "minecraft:any_of",
   "terms": [
     {
-      "condition": "minecraft:entity_scores",
+      "type": "minecraft:entity_scores",
       "entity": "this",
       "scores": {
         "action_frame": {
@@ -14,7 +14,7 @@
       }
     },
     {
-      "condition": "minecraft:entity_scores",
+      "type": "minecraft:entity_scores",
       "entity": "this",
       "scores": {
         "action_frame": {

@@ -1,9 +1,9 @@
 {
-  "condition": "minecraft:entity_properties",
+  "type": "minecraft:entity_properties",
   "entity": "this",
   "predicate": {
-    "vehicle": {
-      "type": "minecraft:item_display"
+    "minecraft:vehicle": {
+      "minecraft:entity_type": "minecraft:item_display"
     }
   }
 }

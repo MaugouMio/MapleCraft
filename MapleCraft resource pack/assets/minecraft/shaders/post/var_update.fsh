@@ -22,8 +22,8 @@ int imod(int num, int m) {
 	return num - (num / m * m);
 }
 
-int getVar(sampler2D sampler, float id) {
-	vec4 var_color = texture(sampler, vec2((id + 0.5) * 0.01, 0.0));
+int getVar(sampler2D tex, float id) {
+	vec4 var_color = texture(tex, vec2((id + 0.5) * 0.01, 0.0));
 	return int(var_color.r * 255.0)/4*4096 + int(var_color.g * 255.0)/4*64 + int(var_color.b * 255.0)/4;
 }
 
@@ -33,19 +33,19 @@ void setVar(int num, float id) {
 	float g = (float(num / 64) + 0.5) * 4.0 / 255.0;
 	float b = (float(imod(num, 64)) + 0.5) * 4.0 / 255.0;
 	
-	if (texCoord.x > id * 0.01 && texCoord.x <= (id + 1) * 0.01)
+	if (texCoord.x > id * 0.01 && texCoord.x <= (id + 1.0) * 0.01)
 		fragColor = vec4(r, g, b, 1.0);
 }
 
-void copyVar(sampler2D sampler, float fromID, float toID) {
-	if (texCoord.x > toID * 0.01 && texCoord.x <= (toID + 1) * 0.01)
-		fragColor = texture(sampler, vec2((fromID + 0.5) * 0.01, 0.0));
+void copyVar(sampler2D tex, float fromID, float toID) {
+	if (texCoord.x > toID * 0.01 && texCoord.x <= (toID + 1.0) * 0.01)
+		fragColor = texture(tex, vec2((fromID + 0.5) * 0.01, 0.0));
 }
 
 
 
 void update_fps() {
-	float second = mod(GameTime * 1200, 1);
+	float second = mod(GameTime * 1200.0, 1.0);
 	if (second < 0.1)
 		setVar(0, VAR_FPS_TEST);
 	else if (second < 0.9)

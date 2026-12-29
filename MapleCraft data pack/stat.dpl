@@ -35,7 +35,7 @@ namespace stat()
 		func set()
 		{
 			scoreboard players operation @s real_speed = #GLOBAL temp
-			item modify entity @s armor.head {function:"minecraft:set_attributes",modifiers:[{attribute:"minecraft:movement_speed",id:"player_speed",amount:{type:"minecraft:score",target:"this",score:"real_speed",scale:0.01},operation:"add_multiplied_base",slot:"head"}],replace:false}
+			item modify entity @s armor.head {type:"minecraft:set_attributes",modifiers:[{attribute:"minecraft:movement_speed",id:"player_speed",amount:{type:"minecraft:mul",inputs:[{type:"minecraft:from_int",input:{type:"minecraft:score",target:"this",score:"real_speed"}},0.01f]},operation:"add_multiplied_base",slot:"head"}],replace:false}
 		}
 	}
 	
@@ -51,7 +51,7 @@ namespace stat()
 		func set()
 		{
 			scoreboard players operation @s real_jump_strength = #GLOBAL temp
-			item modify entity @s armor.head {function:"minecraft:set_attributes",modifiers:[{attribute:"minecraft:jump_strength",id:"player_jump",amount:{type:"minecraft:score",target:"this",score:"real_jump_strength",scale:0.01},operation:"add_multiplied_base",slot:"head"}],replace:false}
+			item modify entity @s armor.head {type:"minecraft:set_attributes",modifiers:[{attribute:"minecraft:jump_strength",id:"player_jump",amount:{type:"minecraft:mul",inputs:[{type:"minecraft:from_int",input:{type:"minecraft:score",target:"this",score:"real_jump_strength"}},0.01f]},operation:"add_multiplied_base",slot:"head"}],replace:false}
 		}
 	}
 	

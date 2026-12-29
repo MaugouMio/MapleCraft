@@ -15,8 +15,8 @@ layout(location = 0) out vec2 texCoord;
 #define VAR_FPS 1.0
 #define VAR_SHAKE_FRAME 2.0
 
-int getVar(sampler2D sampler, float id) {
-	vec4 var_color = textureLod(sampler, vec2((id + 0.5) * 0.01, 0.0), 0.0);
+int getVar(sampler2D tex, float id) {
+	vec4 var_color = textureLod(tex, vec2((id + 0.5) * 0.01, 0.0), 0.0);
 	return int(var_color.r * 255.0)/4*4096 + int(var_color.g * 255.0)/4*64 + int(var_color.b * 255.0)/4;
 }
 
@@ -35,9 +35,9 @@ void main() {
 	float anim_time = float(shake_frame) / float(fps);
 	if (anim_time > 0.0)
 	{
-		float second = mod(GameTime * 1200, 1);
-		float r = abs(sin(second * PI * 8)) * 0.02;
-		float theta = fract(sin(second) * 100000.0) * PI * 2;
+		float second = mod(GameTime * 1200.0, 1.0);
+		float r = abs(sin(second * PI * 8.0)) * 0.02;
+		float theta = fract(sin(second) * 100000.0) * PI * 2.0;
 		offset = vec2(r * cos(theta), r * sin(theta));
 		
 		if (anim_time < 1.4)

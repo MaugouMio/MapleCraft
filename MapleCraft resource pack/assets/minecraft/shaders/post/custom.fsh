@@ -22,8 +22,8 @@ int imod(int num, int m) {
 	return num - (num / m * m);
 }
 
-int getVar(sampler2D sampler, float id) {
-	vec4 var_color = texture(sampler, vec2((id + 0.5) * 0.01, 0.0));
+int getVar(sampler2D tex, float id) {
+	vec4 var_color = texture(tex, vec2((id + 0.5) * 0.01, 0.0));
 	return int(var_color.r * 255.0)/4*4096 + int(var_color.g * 255.0)/4*64 + int(var_color.b * 255.0)/4;
 }
 
@@ -63,8 +63,8 @@ vec3 RGBtoHSV(vec3 rgb) {
 }
 
 vec4 blendOver(vec4 over, vec4 base) {
-	vec3 colorA = over.rgb * over.a + base.rgb * base.a * (1 - over.a);
-	float alpha = over.a + base.a * (1 - over.a);
+	vec3 colorA = over.rgb * over.a + base.rgb * base.a * (1.0 - over.a);
+	float alpha = over.a + base.a * (1.0 - over.a);
 	return vec4(colorA / alpha, alpha);
 }
 

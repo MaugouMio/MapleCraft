@@ -23,15 +23,15 @@ POOL_TEMPLATE = {
 ENTRY_TEMPLATE = {
 	"type": "minecraft:item",
 	"name": "minecraft:warped_fungus_on_a_stick",
-	"functions": [
+	"modifier": [
 		{
-			"function": "minecraft:set_components",
+			"type": "minecraft:set_components",
 			"components": {}
 		}
 	]
 }
 CHANCE_TEMPLATE = {
-	"condition": "minecraft:random_chance_with_enchanted_bonus",
+	"type": "minecraft:random_chance_with_enchanted_bonus",
 	"unenchanted_chance": 0,
 	"enchanted_chance": {
 		"type": "minecraft:linear",
@@ -41,25 +41,26 @@ CHANCE_TEMPLATE = {
 	"enchantment": "minecraft:looting"
 }
 FIXED_CHANCE_TEMPLATE = {
-	"condition": "minecraft:random_chance",
+	"type": "minecraft:random_chance",
 	"chance": 0
 }
 COUNT_TEMPLATE = {
-	"function": "minecraft:set_count",
+	"type": "minecraft:set_count",
 	"count": 1
 }
 MESO_TEMPLATE = {
 	"type": "minecraft:item",
 	"name": "minecraft:diamond",
-	"functions": [
+	"modifier": [
 		{
-			"function": "minecraft:set_attributes",
+			"type": "minecraft:set_attributes",
 			"modifiers": [
 				{
 					"id": "meso",
 					"attribute": "minecraft:attack_damage",
 					"operation": "add_value",
 					"amount": {
+						"type": "minecraft:uniform",
 						"min": 0.001,
 						"max": 0.001
 					},
@@ -68,7 +69,7 @@ MESO_TEMPLATE = {
 			]
 		},
 		{
-			"function": "minecraft:set_components",
+			"type": "minecraft:set_components",
 			"components": {
 				"minecraft:tooltip_display": {
 					"hide_tooltip": True
@@ -163,12 +164,12 @@ def SetComponents(entry, components_text):
 				key = "minecraft:unbreakable"
 				value = {}
 
-		entry["functions"][0]["components"][key] = value
+		entry["modifier"][0]["components"][key] = value
 
 def GenerateEntry(id, weight = 1, min_num = 1, max_num = 1):
 	if id == 0:  # 楓幣
 		entry = deepcopy(MESO_TEMPLATE)
-		amount = entry["functions"][0]["modifiers"][0]["amount"]
+		amount = entry["modifier"][0]["modifiers"][0]["amount"]
 		amount["min"] = min_num * 0.001
 		amount["max"] = max_num * 0.001
 	else:
@@ -180,8 +181,8 @@ def GenerateEntry(id, weight = 1, min_num = 1, max_num = 1):
 			if min_num == max_num:
 				count_obj["count"] = int(min_num)
 			else:
-				count_obj["count"] = { "min": int(min_num), "max": int(max_num) }
-			entry["functions"].append(count_obj)
+				count_obj["count"] = { "type": "minecraft:uniform", "min": int(min_num), "max": int(max_num) }
+			entry["modifier"].append(count_obj)
 			
 	if weight > 1:
 		entry["weight"] = int(weight)
@@ -196,7 +197,7 @@ def SetChance(entry, chance):
 		chance_obj = deepcopy(CHANCE_TEMPLATE)
 		chance_obj["enchanted_chance"]["base"] = chance
 		chance_obj["enchanted_chance"]["per_level_above_first"] = chance
-	entry["conditions"] = [chance_obj]
+	entry["condition"] = chance_obj
 
 # 建立掉落池表
 poolDatas = dict()
@@ -261,13 +262,13 @@ for w in os.walk("../MapleCraft data pack/data/skill/loot_table/mob"):
 			with open(os.path.join(w[0], file)) as f:
 				loot_table = json.loads(f.read())
 			
-			steal_loot = {"pools":[{"rolls": 1.0, "entries": []}]}
+			steal_loot = {"pools":[{"rolls": 1, "entries": []}]}
 			for pool in loot_table["pools"]:
 				copied_entry = deepcopy(pool["entries"][0])
-				copied_entry["weight"] = int(pool["conditions"][0]["enchanted_chance"]["base"] * 1000)
+				copied_entry["weight"] = int(pool["condition"]["enchanted_chance"]["base"] * 1000)
 				if copied_entry["name"] == "minecraft:diamond":
-					copied_entry["functions"][0]["modifiers"][0]["amount"]["min"] /= 2
-					copied_entry["functions"][0]["modifiers"][0]["amount"]["max"] /= 2
+					copied_entry["modifier"][0]["modifiers"][0]["amount"]["min"] /= 2
+					copied_entry["modifier"][0]["modifiers"][0]["amount"]["max"] /= 2
 				steal_loot["pools"][0]["entries"].append(copied_entry)
 			
 			with open(os.path.join(w[0], file).replace("loot_table/mob", "loot_table/steal"), "w") as f:

@@ -10,21 +10,19 @@
             {
               "type": "minecraft:dynamic",
               "name": "minecraft:contents",
-              "conditions": [
-                {
-                  "condition": "minecraft:match_tool",
-                  "predicate": {
-                    "items": "minecraft:air"
-                  }
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "minecraft:air"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:shulker_box",
-              "functions": [
+              "modifier": [
                 {
-                  "function": "minecraft:copy_components",
+                  "type": "minecraft:copy_components",
                   "include": [
                     "minecraft:custom_name",
                     "minecraft:container",
