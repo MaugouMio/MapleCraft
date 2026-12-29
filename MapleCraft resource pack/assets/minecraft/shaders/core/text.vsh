@@ -9,8 +9,6 @@
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
 #include <minecraft:globals.glsl>
-#include <minecraft:light.glsl>
-#include <minecraft:vsh_util.glsl>
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -46,26 +44,23 @@ void main() {
     // up lift
     ivec4 vertexTexel = ivec4(textureLod(Sampler0, UV0, 0.0) * 255);
     if (vertexTexel.rgb == ivec3(1, 3, 5)) {
-        mat3 WorldMat = getWorldMat(Light0_Direction, Light1_Direction);
         // value : height == 1 : 0.1
         if (vertexTexel.a == 255) { // head hp bar offset
-            offsetPosition += WorldMat * vec3(0.0, Color.b * 25.5, 0.0) - vec3(0.0, 0.25, 0.0);
+            offsetPosition += vec3(0.0, Color.b * 25.5 - 0.25, 0.0);
             finalColor = vec4(1.0);
         } else if (vertexTexel.a == 1) { // text_display offset
-            offsetPosition += WorldMat * vec3(0.0, Color.a * 25.5, 0.0) - vec3(0.0, 0.25, 0.0);
+            offsetPosition += vec3(0.0, Color.a * 25.5 - 0.25, 0.0);
             finalColor = vec4(1.0, 1.0, 1.0, Color.b);
         }
     }
     // damage number float and fade out
     else if (vertexTexel == ivec4(1, 2, 3, 3)) {
-        mat3 WorldMat = getWorldMat(Light0_Direction, Light1_Direction);
-
         // 0 ~ 3 are considered 255 (I don't know why), so values are added by 4 in game
         float tickOffset = Color.a * 255 - 4;
         float tick = mod(mod(GameTime * 24000, 22.0) + 22.0 - tickOffset, 22.0);
         // 0.025 block per tick
         if (tick >= 2.0)
-            offsetPosition += WorldMat * vec3(0.0, (tick - 2.0) * 0.025, 0.0) - vec3(0.0, 0.25, 0.0);
+            offsetPosition += vec3(0.0, (tick - 2.0) * 0.025 - 0.25, 0.0);
 
         if (tick < 2.0 || tick > 20.0)
             finalColor = vec4(0.0);

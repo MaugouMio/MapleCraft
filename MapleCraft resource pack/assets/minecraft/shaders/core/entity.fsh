@@ -5,7 +5,9 @@
 #include <minecraft:globals.glsl>
 #endif
 #include <minecraft:fog.glsl>
+#if defined(PER_FACE_LIGHTING) || !defined(NO_CARDINAL_LIGHTING)
 #include <minecraft:light.glsl>
+#endif
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
 

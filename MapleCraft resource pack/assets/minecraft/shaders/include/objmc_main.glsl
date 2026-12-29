@@ -236,12 +236,11 @@ else if (metauvoffset.rgb == ivec3(1,2,3)) {
 	alpha = -1;
 	lightColor = vec4(1);
 	vertexColor = vec4(1);
-	mat3 WorldMat = getWorldMat(Light0_Direction, Light1_Direction);
 	// blue color : height == 1 : 0.1
 	float height = Color.b * 25.5;
 	// red color == theta (0.0 ~ 1.0 represents 0 ~ 360 degree)
 	// green color : forward == 1 : 0.1
-	Pos += WorldMat * vec3(-sin(Color.r*PI*2) * Color.g * 25.5, height, cos(Color.r*PI*2) * Color.g * 25.5);
+	Pos += vec3(-sin(Color.r*PI*2) * Color.g * 25.5, height, cos(Color.r*PI*2) * Color.g * 25.5);
 }
 // afterimage fade out effect (need to keep Color, but green used for time offset)
 else if (metauvoffset.rgb == ivec3(1,2,4) && metauvoffset.a <= 2) {

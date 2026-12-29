@@ -1,7 +1,9 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
+#if defined(PER_FACE_LIGHTING) || !defined(NO_CARDINAL_LIGHTING)
 #include <minecraft:light.glsl>
+#endif
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
@@ -77,7 +79,11 @@ void main() {
     vertexColor = vec4(1.0);
     // alpha fade in
     if (int(Color.r * 255) == 0 && int(Color.g * 255) == 0 && Color.b < 0.4) {  // pure blue color < 0.4 was not used in any cases
+    #ifdef NO_CARDINAL_LIGHTING
+        vertexColor = vec4(1.0);
+    #else
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0));
+    #endif
         alpha = Color.b / 0.39215; // 100.0 / 255
     } else {
     #ifdef NO_CARDINAL_LIGHTING

@@ -32,7 +32,11 @@ else if (noshadow == 0) {
 #ifdef ENTITY
     //flip normal for gui
     if (isGUI == 1) normal.y *= -1;
+#if defined(PER_FACE_LIGHTING) || !defined(NO_CARDINAL_LIGHTING)
     color *= minecraft_mix_light(Light0_Direction, Light1_Direction, normal, overlayColor);
+#else
+    color *= overlayColor;
+#endif
 #endif
 
 #ifndef BLOCK
