@@ -415,8 +415,19 @@ namespace bar_display()
 		
 		func drop_exp()
 		{
+			# 扣經驗比例：(10 - floor(LUK / 10))%，最小為 5%
+			scoreboard players operation #LOSS_PCT temp = @s LUK
+			scoreboard players operation #LOSS_PCT temp /= #10 const
+			scoreboard players set #GLOBAL temp 10
+			scoreboard players operation #GLOBAL temp -= #LOSS_PCT temp
+			scoreboard players operation #GLOBAL temp > #5 const
+			scoreboard players operation #LOSS_PCT temp = #GLOBAL temp
+			
 			scoreboard players operation #GLOBAL temp = @s exp_max
-			scoreboard players operation #GLOBAL temp /= #10 const
+			execute if score @s exp_max matches ..200000000 run scoreboard players operation #GLOBAL temp *= #LOSS_PCT temp
+			scoreboard players operation #GLOBAL temp /= #100 const
+			execute if score @s exp_max matches 200000001.. run scoreboard players operation #GLOBAL temp *= #LOSS_PCT temp
+			
 			scoreboard players operation @s exp -= #GLOBAL temp
 			scoreboard players operation @s exp > #0 const
 		}
