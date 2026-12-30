@@ -406,6 +406,7 @@ namespace bar_display()
 			execute summon minecraft:item_display run function ARG(_PATH)head_set
 			execute summon minecraft:item_display run function ARG(_PATH)body_set
 			execute summon minecraft:item_display run function ARG(_PATH)tomb_set
+			schedule function ARG(_PATH)ghost_anim 2t replace
 			
 			scoreboard players add #TOMB_AMOUNT temp 1
 			forceload add ~ ~
@@ -422,33 +423,72 @@ namespace bar_display()
 
 		func head_set()
 		{
-			data merge entity @s {Tags:["dead_decoration"],CustomNameVisible:1,transformation:{scale:[1.2f,1.2f,1.2f]}}
+			data merge entity @s {Tags:["dead_decoration","dead_ghost"],CustomNameVisible:1,teleport_duration:5,transformation:{translation:[0.0f,0.0f,0.0f],scale:[1.2f,1.2f,1.2f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
 			item replace entity @s container.0 from block 250 1 0 container.0
 			data modify entity @s CustomName set from entity @s item.components.minecraft:custom_name
 			
 			tp @s ~ ~2 ~ ~180 0
+			execute at @s run tp @s ^0.25 ^ ^
+			scoreboard players set @s life 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 
 		func body_set()
 		{
-			data merge entity @s {Tags:["dead_decoration"],transformation:{translation:[0.0f,1.5f,0.0f],scale:[0.75f,0.75f,0.75f]},item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[2f]}}}}
-			tp @s ~ ~ ~ ~180 0
+			data merge entity @s {Tags:["dead_decoration","dead_ghost"],teleport_duration:5,transformation:{translation:[0.0f,0.0f,0.0f],scale:[0.75f,0.75f,0.75f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[2f]}}}}
+			tp @s ~ ~1.5 ~ ~180 0
+			execute at @s run tp @s ^0.25 ^ ^
+			scoreboard players set @s life 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 
 		func tomb_set()
 		{
-			data merge entity @s {Tags:["dead_decoration","tomb"],transformation:{translation:[0.0f,10.6f,0.0f]},item:{id:"minecraft:potion",count:1,components:{potion_contents:{custom_color:-1},custom_model_data:{floats:[3f]}}},item_display:"head"}
-			execute store result score @s temp run schedule function ARG(_PATH)tomb_anim 1t append
-			tp @s ~ ~ ~ ~ 0
+			data merge entity @s {Tags:["dead_decoration","tomb"],transformation:{translation:[0.0f,8.672f,0.0f],scale:[1.0f,1.0f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},item:{id:"minecraft:potion",count:1,components:{potion_contents:{custom_color:-1},custom_model_data:{floats:[3f]}}},item_display:"head"}
+			scoreboard players set @s life 0
+			execute store result score @s temp run schedule function ARG(_PATH)tomb_anim 2t append
+			execute rotated ~ 0 run tp @s ^ ^ ^0.75 ~ 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 		
 		func tomb_anim()
 		{
 			execute store result score #GLOBAL temp run time query gametime
-			execute as @e[type=item_display,tag=tomb] if score @s temp = #GLOBAL temp run data merge entity @s {transformation:{translation:[0.0f,2.6f,0.0f]},interpolation_duration:13,start_interpolation:0}
+			execute as @e[type=item_display,tag=tomb] if score @s temp = #GLOBAL temp run function ARG(_PATH)tomb_step
+		}
+		
+		func tomb_step()
+		{
+			scoreboard players add @s life 1
+			execute if score @s life matches 1 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,8.450f,0.0f],left_rotation:[0.0f,0.866025f,0.0f,0.5f]}}
+			execute if score @s life matches 2 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,7.783f,0.0f],left_rotation:[0.0f,0.866025f,0.0f,-0.5f]}}
+			execute if score @s life matches 3 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,6.672f,0.0f],left_rotation:[0.0f,0.0f,0.0f,-1.0f]}}
+			execute if score @s life matches 4 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,5.116f,0.0f],left_rotation:[0.0f,-0.866025f,0.0f,-0.5f]}}
+			execute if score @s life matches 5 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,3.116f,0.0f],left_rotation:[0.0f,-0.866025f,0.0f,0.5f]}}
+			execute if score @s life matches 6 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,0.672f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+			execute if score @s life matches ..5 store result score @s temp run schedule function ARG(_PATH)tomb_anim 2t append
+		}
+		
+		func ghost_anim()
+		{
+			execute unless entity @e[type=item_display,tag=dead_ghost] run return 0
+			execute as @e[type=item_display,tag=dead_ghost] at @s run function ARG(_PATH)ghost_step
+			schedule function ARG(_PATH)ghost_anim 5t replace
+		}
+		
+		func ghost_step()
+		{
+			scoreboard players add @s life 1
+			execute if score @s life matches 8.. run scoreboard players set @s life 0
+			
+			execute if score @s life matches 1 run tp @s ^-0.0732 ^0.1768 ^
+			execute if score @s life matches 2 run tp @s ^-0.1768 ^0.0732 ^
+			execute if score @s life matches 3 run tp @s ^-0.1768 ^-0.0732 ^
+			execute if score @s life matches 4 run tp @s ^-0.0732 ^-0.1768 ^
+			execute if score @s life matches 5 run tp @s ^0.0732 ^-0.1768 ^
+			execute if score @s life matches 6 run tp @s ^0.1768 ^-0.0732 ^
+			execute if score @s life matches 7 run tp @s ^0.1768 ^0.0732 ^
+			execute if score @s life matches 0 run tp @s ^0.0732 ^0.1768 ^
 		}
 		
 		func revive()
@@ -478,7 +518,7 @@ namespace bar_display()
 			func clear()
 			{
 				function ARG(__PATH)remove_dead_decoration/reset
-				execute as @e[type=item_display,tag=dead_decoration,distance=..3] if score @s number = #GLOBAL temp run kill @s
+				execute as @e[type=item_display,tag=dead_decoration,distance=..5] if score @s number = #GLOBAL temp run kill @s
 				execute as @e[type=item_display,tag=tomb] at @s run forceload add ~ ~
 			}
 		}
