@@ -428,85 +428,130 @@ namespace stat()
 			scoreboard players reset #GLOBAL bullet_model
 			function ARG(_PATH)get_attack_range/run
 			
-			# title
-			tellraw @s {"text":"\n\n\n\n\n\n\n!\n#","font":"ui:window/stat","shadow_color":0}
 			# job
 			function ARG(_PATH)set_job_text/run
-			tellraw @s [{"text":"&","font":"ui:window/stat","shadow_color":0},{"text":"A982","font":"space:default"},{"nbt":"job","storage":"ui:main","interpret":true},"\n'",{"text":"A982","font":"space:default"},{"nbt":"sub_job","storage":"ui:main","interpret":true}]
-			# level and detail title
-			tellraw @s [{"text":"*","font":"ui:window/stat","shadow_color":0},{"text":"A982","font":"space:default"},{"score":{"objective":"level","name":"@s"},"color":"black"},{"score":{"objective":"level","name":"@s"},"font":"ui:window/stat_back"},{"text":"\uF82A\uF829\uF828\uF821","font":"space:default"},"^"]
-			# hp and attack
-			execute if score @s watk_buff_num matches 1.. run data modify storage ui:main attack_format set value {"text":"","color":"#ff0000","font":"ui:window/stat"}
-			execute unless score @s watk_buff_num matches 1.. run data modify storage ui:main attack_format set value {"text":"","color":"black","font":"ui:window/stat"}
-			execute if score @s weapon_type matches 2.. run data modify storage ui:main attack_display set value [{"score":{"objective":"temp","name":"#MIN_DAMAGE"}},"_~_",{"score":{"objective":"temp","name":"#MAX_DAMAGE"}}]
-			execute unless score @s weapon_type matches 2.. run data modify storage ui:main attack_display set value {"score":{"objective":"temp","name":"#MIN_DAMAGE"}}
-			tellraw @s [{"nbt":"add_buttons[0]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":",","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},[{"score":{"objective":"hp","name":"@s"},"font":"ui:window/stat","color":"black"},"_/_",{"score":{"objective":"hp_max","name":"@s"}}],[{"score":{"objective":"hp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"hp_max","name":"@s"}}],{"text":"\uF82A\uF829\uF824","font":"space:default"},{"text":"`","font":"ui:window/stat"},{"text":"A93","font":"space:default"},[{"nbt":"attack_format","storage":"ui:main","interpret":true},{"nbt":"attack_display","storage":"ui:main","interpret":true}]]
-			# mp and wdef
+			data modify storage ui:main stat.job set from storage ui:main job
+			data modify storage ui:main stat.sub_job set from storage ui:main sub_job
+			
+			# basic stats
+			execute store result storage ui:main stat.level int 1 run scoreboard players get @s level
+			execute store result storage ui:main stat.hp int 1 run scoreboard players get @s hp
+			execute store result storage ui:main stat.hp_max int 1 run scoreboard players get @s hp_max
+			execute store result storage ui:main stat.mp int 1 run scoreboard players get @s mp
+			execute store result storage ui:main stat.mp_max int 1 run scoreboard players get @s mp_max
+			execute store result storage ui:main stat.exp int 1 run scoreboard players get @s exp
+			execute store result storage ui:main stat.stat_point int 1 run scoreboard players get @s stat_point
+			
+			# attack
+			execute if score @s watk_buff_num matches 1.. run data modify storage ui:main stat.attack_color set value "#ff0000"
+			execute unless score @s watk_buff_num matches 1.. run data modify storage ui:main stat.attack_color set value "black"
+			execute unless score @s weapon_type matches 2.. store result storage ui:main stat.attack_text int 1 run scoreboard players get #MIN_DAMAGE temp
+			execute if score @s weapon_type matches 2.. run function ARG(_PATH)attack_range_fmt
+			
+			# wdef
+			data modify storage ui:main stat.wdef_color set value "black"
+			execute store result storage ui:main stat.wdef_text int 1 run scoreboard players get @s weapon_defense
 			execute if score @s wdef_buff_num matches ..10000 run function ARG(_PATH)mp_wdef_buff/check
-			execute unless score @s wdef_buff_num matches ..10000 run tellraw @s [{"nbt":"add_buttons[1]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":".","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat","color":"black"},"_/_",{"score":{"objective":"mp_max","name":"@s"}}],[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"mp_max","name":"@s"}}],{"text":"\uF82A\uF829\uF824","font":"space:default"},[{"text":"{","font":"ui:window/stat"},{"text":"A93","font":"space:default"},{"score":{"objective":"weapon_defense","name":"@s"},"color":"black"}]]
-			# exp and magic
+			
+			# exp % and magic
 			scoreboard players operation #GLOBAL temp = @s exp
 			scoreboard players operation #GLOBAL temp *= #100 const
 			scoreboard players operation #GLOBAL temp /= @s exp_max
+			execute store result storage ui:main stat.exp_pct int 1 run scoreboard players get #GLOBAL temp
 			
 			scoreboard players operation #MAGIC_ATTACK temp = @s weapon_mattack
 			execute store result score #MAGIC_ATTACK_FINAL temp run scoreboard players operation #MAGIC_ATTACK temp += @s INT
 			scoreboard players operation #MAGIC_ATTACK_FINAL temp += @s matk_buff_num
 			
-			execute unless score @s matk_buff_num matches 1.. run data modify storage ui:main magic set value [{"score":{"objective":"temp","name":"#MAGIC_ATTACK_FINAL"},"color":"black"}]
-			execute if score @s matk_buff_num matches 1.. run data modify storage ui:main magic set value [{"score":{"objective":"temp","name":"#MAGIC_ATTACK_FINAL"},"color":"#ff0000"},"_(",{"score":{"objective":"temp","name":"#MAGIC_ATTACK"}},"+",{"score":{"objective":"matk_buff_num","name":"@s"}},")"]
+			execute unless score @s matk_buff_num matches 1.. run data modify storage ui:main stat.magic_color set value "black"
+			execute unless score @s matk_buff_num matches 1.. store result storage ui:main stat.magic_text int 1 run scoreboard players get #MAGIC_ATTACK_FINAL temp
+			execute if score @s matk_buff_num matches 1.. run function ARG(_PATH)magic_buff
 			
-			tellraw @s [{"text":":","font":"ui:window/stat","shadow_color":0},{"text":"A982","font":"space:default"},[{"score":{"objective":"exp","name":"@s"},"color":"black"},"_(",{"score":{"objective":"temp","name":"#GLOBAL"}},"%)"],[{"score":{"objective":"exp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"temp","name":"#GLOBAL"}}],{"text":"\uF82A\uF828\uF825","font":"space:default"},"|",{"text":"A93","font":"space:default"},{"nbt":"magic","storage":"ui:main","interpret":true}]
-			# sep line and mdef
-			execute unless score @s mdef_buff_num matches 1.. run data modify storage ui:main mdef set value [{"score":{"objective":"magic_defense","name":"@s"},"color":"black"}]
+			# mdef
+			execute unless score @s mdef_buff_num matches 1.. run data modify storage ui:main stat.mdef_color set value "black"
+			execute unless score @s mdef_buff_num matches 1.. store result storage ui:main stat.mdef_text int 1 run scoreboard players get @s magic_defense
 			execute if score @s mdef_buff_num matches 1.. run function ARG(_PATH)sep_mdef_buff
 			
-			tellraw @s [{"text":";","font":"ui:window/stat","shadow_color":0},{"text":"1","font":"space:default"},"}",{"text":"A93","font":"space:default"},{"nbt":"mdef","storage":"ui:main","interpret":true}]
 			# str and accuracy
-			execute unless score @s equip_str matches 1.. run data modify storage ui:main str set value [{"score":{"objective":"STR","name":"@s"},"font":"ui:window/stat","color":"black"},{"score":{"objective":"STR","name":"@s"},"font":"ui:window/stat_back"}]
+			execute unless score @s equip_str matches 1.. store result storage ui:main stat.str_text int 1 run scoreboard players get @s STR
 			execute if score @s equip_str matches 1.. run function ARG(_PATH)str_add
 			
-			execute unless score @s accu_buff_num matches 1.. run data modify storage ui:main accuracy set value [{"score":{"objective":"temp","name":"#ACCURACY"},"font":"ui:window/stat","color":"black"}]
+			execute unless score @s accu_buff_num matches 1.. run data modify storage ui:main stat.accu_color set value "black"
+			execute unless score @s accu_buff_num matches 1.. store result storage ui:main stat.accu_text int 1 run scoreboard players get #ACCURACY temp
 			execute if score @s accu_buff_num matches 1.. run function ARG(_PATH)accu_buff
 			
-			tellraw @s [{"nbt":"add_buttons[2]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":"<","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},{"nbt":"str","storage":"ui:main","interpret":true},{"text":"\uF82A\uF829\uF828\uF821","font":"space:default"},{"text":"\uE000","font":"ui:window/stat"},{"text":"A93","font":"space:default"},{"nbt":"accuracy","storage":"ui:main","interpret":true}]
 			# dex and avoid
-			execute unless score @s equip_dex matches 1.. run data modify storage ui:main dex set value [{"score":{"objective":"DEX","name":"@s"},"font":"ui:window/stat","color":"black"},{"score":{"objective":"DEX","name":"@s"},"font":"ui:window/stat_back"}]
+			execute unless score @s equip_dex matches 1.. store result storage ui:main stat.dex_text int 1 run scoreboard players get @s DEX
 			execute if score @s equip_dex matches 1.. run function ARG(_PATH)dex_add
 			
-			execute unless score @s avoid_buff_num matches 1.. run data modify storage ui:main avoid set value [{"score":{"objective":"avoidability","name":"@s"},"font":"ui:window/stat","color":"black"}]
+			execute unless score @s avoid_buff_num matches 1.. run data modify storage ui:main stat.avoid_color set value "black"
+			execute unless score @s avoid_buff_num matches 1.. store result storage ui:main stat.avoid_text int 1 run scoreboard players get @s avoidability
 			execute if score @s avoid_buff_num matches 1.. run function ARG(_PATH)avoid_buff
 			
-			tellraw @s [{"nbt":"add_buttons[3]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":"=","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},{"nbt":"dex","storage":"ui:main","interpret":true},{"text":"\uF82A\uF829\uF828\uF821","font":"space:default"},{"text":"\uE001","font":"ui:window/stat"},{"text":"A93","font":"space:default"},{"nbt":"avoid","storage":"ui:main","interpret":true}]
 			# int and speed
-			execute unless score @s equip_int matches 1.. run data modify storage ui:main int set value [{"score":{"objective":"INT","name":"@s"},"font":"ui:window/stat","color":"black"},{"score":{"objective":"INT","name":"@s"},"font":"ui:window/stat_back"}]
+			execute unless score @s equip_int matches 1.. store result storage ui:main stat.int_text int 1 run scoreboard players get @s INT
 			execute if score @s equip_int matches 1.. run function ARG(_PATH)int_add
 			
 			scoreboard players operation #GLOBAL temp = @s real_speed
 			scoreboard players add #GLOBAL temp 100
+			execute store result storage ui:main stat.speed int 1 run scoreboard players get #GLOBAL temp
 			
-			tellraw @s [{"nbt":"add_buttons[4]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":">","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},{"nbt":"int","storage":"ui:main","interpret":true},{"text":"\uF82A\uF829\uF828\uF821","font":"space:default"},{"text":"\uE002","font":"ui:window/stat"},{"text":"A93","font":"space:default"},[{"score":{"objective":"temp","name":"#GLOBAL"},"color":"black","font":"ui:window/stat"},"%"]]
 			# luk and jump
-			execute unless score @s equip_luk matches 1.. run data modify storage ui:main luk set value [{"score":{"objective":"LUK","name":"@s"},"font":"ui:window/stat","color":"black"},{"score":{"objective":"LUK","name":"@s"},"font":"ui:window/stat_back"}]
+			execute unless score @s equip_luk matches 1.. store result storage ui:main stat.luk_text int 1 run scoreboard players get @s LUK
 			execute if score @s equip_luk matches 1.. run function ARG(_PATH)luk_add
 			
 			scoreboard players operation #GLOBAL temp = @s real_jump_strength
 			scoreboard players add #GLOBAL temp 100
+			execute store result storage ui:main stat.jump int 1 run scoreboard players get #GLOBAL temp
 			
-			tellraw @s [{"nbt":"add_buttons[5]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":"?","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},{"nbt":"luk","storage":"ui:main","interpret":true},{"text":"\uF82A\uF829\uF828\uF821","font":"space:default"},{"text":"\uE003","font":"ui:window/stat"},{"text":"A93","font":"space:default"},[{"score":{"objective":"temp","name":"#GLOBAL"},"color":"black","font":"ui:window/stat"},"%"]]
-			# tail
-			tellraw @s [{"text":"@","font":"ui:window/stat","shadow_color":0},{"text":"1","font":"space:default"},"\uE004"]
-			# point left
-			tellraw @s [{"text":"[","font":"ui:window/stat","shadow_color":0},{"text":"A","font":"space:default"},{"score":{"objective":"stat_point","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"stat_point","name":"@s"},"color":"black"},{"text":"\uF829\uF828\uF827","font":"space:default"},"\uE005"]
-			# tail2
-			tellraw @s [{"text":"]","font":"ui:window/stat","shadow_color":0},{"text":"1","font":"space:default"},"\uE006"]
+			function ARG(_PATH)show_dialog with storage ui:main stat
+			data remove storage ui:main stat
+			data remove storage ui:main fmt
+		}
+		
+		func show_dialog()
+		{
+			$dialog show @s {type:"minecraft:notice",title:"",can_close_with_escape:1b,pause:0b,after_action:"none",body:[{type:"minecraft:plain_message",width:210,contents:{text:"",font:"ui:window/stat",shadow_color:0,extra:["!",{text:"\uF82B\uF829\uF828\uF821\n",font:"space:default"},"#",{text:"\uF82B\uF829\uF828\uF821\n",font:"space:default"},"&",{text:"A982",font:"space:default"},"$(job)",{text:"$(job)",font:"ui:window/stat_back"},{text:"\uF82C\uF829\uF823\n",font:"space:default"},"'",{text:"A982",font:"space:default"},"$(sub_job)",{text:"$(sub_job)",font:"ui:window/stat_back"},{text:"\uF82C\uF829\uF823\n",font:"space:default"},"*",{text:"A982",font:"space:default"},{text:"$(level)",color:"black"},{text:"$(level)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"^\n",$(b0),",",$(b_end),{text:"A94",font:"space:default"},{text:"$(hp)_/_$(hp_max)",color:"black"},{text:"$(hp)_/_$(hp_max)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"`",{text:"A93",font:"space:default"},{text:"$(attack_text)",color:"$(attack_color)"},{text:"$(attack_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},$(b1),".",$(b_end),{text:"A94",font:"space:default"},{text:"$(mp)_/_$(mp_max)",color:"black"},{text:"$(mp)_/_$(mp_max)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"{",{text:"A93",font:"space:default"},{text:"$(wdef_text)",color:"$(wdef_color)"},{text:"$(wdef_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},":",{text:"A982",font:"space:default"},{text:"$(exp)_($(exp_pct)%)",color:"black"},{text:"$(exp)_($(exp_pct)%)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"|",{text:"A93",font:"space:default"},{text:"$(magic_text)",color:"$(magic_color)"},{text:"$(magic_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},";",{text:"1",font:"space:default"},"}",{text:"A93",font:"space:default"},{text:"$(mdef_text)",color:"$(mdef_color)"},{text:"$(mdef_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},$(b2),"<",$(b_end),{text:"A94",font:"space:default"},{text:"$(str_text)",color:"black"},{text:"$(str_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"\uE000",{text:"A93",font:"space:default"},{text:"$(accu_text)",color:"$(accu_color)"},{text:"$(accu_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},$(b3),"=",$(b_end),{text:"A94",font:"space:default"},{text:"$(dex_text)",color:"black"},{text:"$(dex_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"\uE001",{text:"A93",font:"space:default"},{text:"$(avoid_text)",color:"$(avoid_color)"},{text:"$(avoid_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},$(b4),">",$(b_end),{text:"A94",font:"space:default"},{text:"$(int_text)",color:"black"},{text:"$(int_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"\uE002",{text:"A93",font:"space:default"},{text:"$(speed)%",color:"black"},{text:"$(speed)%",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},$(b5),"?",$(b_end),{text:"A94",font:"space:default"},{text:"$(luk_text)",color:"black"},{text:"$(luk_text)",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF828\uF821",font:"space:default"},"\uE003",{text:"A93",font:"space:default"},{text:"$(jump)%",color:"black"},{text:"$(jump)%",font:"ui:window/stat_back"},{text:"\uF82A\uF829\uF823\n",font:"space:default"},"@",{text:"1",font:"space:default"},"\uE004\n","[",{text:"A",font:"space:default"},{text:"$(stat_point)",font:"ui:window/stat_back"},{text:"$(stat_point)",color:"black"},{text:"\uF829\uF828\uF827",font:"space:default"},"\uE005\n","]",{text:"1",font:"space:default"},"\uE006"]}}],action:{label:{translate:"gui.done"},width:90,action:{type:"minecraft:run_command",command:"/trigger command set 226"}}}
+		}
+		
+		func fmt_plus()
+		{
+			$data modify storage ui:main stat.$(k) set value "$(a)_($(b)+$(c))"
+		}
+		
+		func fmt_minus()
+		{
+			$data modify storage ui:main stat.$(k) set value "$(a)_($(b)$(c))"
+		}
+		
+		func fmt_range()
+		{
+			$data modify storage ui:main stat.$(k) set value "$(a)_~_$(b)"
+		}
+		
+		func attack_range_fmt()
+		{
+			data modify storage ui:main fmt.k set value "attack_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get #MIN_DAMAGE temp
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #MAX_DAMAGE temp
+			function ARG(_PATH)fmt_range with storage ui:main fmt
+		}
+		
+		func magic_buff()
+		{
+			data modify storage ui:main stat.magic_color set value "#ff0000"
+			data modify storage ui:main fmt.k set value "magic_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get #MAGIC_ATTACK_FINAL temp
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #MAGIC_ATTACK temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s matk_buff_num
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func add_trigger()
 		{
-			data modify storage ui:main add_buttons set value ["","","","","","",{"text":"6","font":"space:default"}]
+			data modify storage ui:main stat set value {b0:{text:""},b1:{text:""},b2:{text:""},b3:{text:""},b4:{text:""},b5:{text:""},b_end:{text:"6",font:"space:default"}}
 			# hp add, mp add, str add, dex add, int add, luk add, display button
-			execute if score @s stat_point matches 1.. run data modify storage ui:main add_buttons set value [[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 1"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 2"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 3"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 4"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 5"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"\uF82B\uF828\uF824","font":"space:default"},{"text":"5","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 6"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},"B93"],[{"text":"85","font":"space:default"},{"text":"5","font":"ui:main"}]]
+			execute if score @s stat_point matches 1.. run data modify storage ui:main stat set value {b0:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 1"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b1:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 2"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b2:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 3"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b3:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 4"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b4:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 5"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b5:{text:"",extra:[{text:"\uF82B\uF828\uF824",font:"space:default"},{text:"5",font:"ui:main",click_event:{action:"run_command",command:"/trigger command set 6"},hover_event:{action:"show_text",value:{text:"3",font:"ui:main"}}},{text:"B93",font:"space:default"}]},b_end:{text:"",extra:[{text:"85",font:"space:default"},{text:"5",font:"ui:main"}]}}
 		}
 		
 		folder set_job_text()
@@ -641,49 +686,80 @@ namespace stat()
 		{
 			scoreboard players operation #BASE_STR temp = @s STR
 			scoreboard players operation #BASE_STR temp -= @s equip_str
-			data modify storage ui:main str set value [[{"score":{"objective":"STR","name":"@s"},"font":"ui:window/stat","color":"black"},"_(",{"score":{"objective":"temp","name":"#BASE_STR"}},"+",{"score":{"objective":"equip_str","name":"@s"}},")"],[{"score":{"objective":"STR","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"temp","name":"#BASE_STR"}},{"score":{"objective":"equip_str","name":"@s"}}],{"text":"82","font":"space:default"}]
+			data modify storage ui:main fmt.k set value "str_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get @s STR
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_STR temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s equip_str
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func dex_add()
 		{
 			scoreboard players operation #BASE_DEX temp = @s DEX
 			scoreboard players operation #BASE_DEX temp -= @s equip_dex
-			data modify storage ui:main dex set value [[{"score":{"objective":"DEX","name":"@s"},"font":"ui:window/stat","color":"black"},"_(",{"score":{"objective":"temp","name":"#BASE_DEX"}},"+",{"score":{"objective":"equip_dex","name":"@s"}},")"],[{"score":{"objective":"DEX","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"temp","name":"#BASE_DEX"}},{"score":{"objective":"equip_dex","name":"@s"}}],{"text":"82","font":"space:default"}]
+			data modify storage ui:main fmt.k set value "dex_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get @s DEX
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_DEX temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s equip_dex
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func int_add()
 		{
 			scoreboard players operation #BASE_INT temp = @s INT
 			scoreboard players operation #BASE_INT temp -= @s equip_int
-			data modify storage ui:main int set value [[{"score":{"objective":"INT","name":"@s"},"font":"ui:window/stat","color":"black"},"_(",{"score":{"objective":"temp","name":"#BASE_INT"}},"+",{"score":{"objective":"equip_int","name":"@s"}},")"],[{"score":{"objective":"INT","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"temp","name":"#BASE_INT"}},{"score":{"objective":"equip_int","name":"@s"}}],{"text":"82","font":"space:default"}]
+			data modify storage ui:main fmt.k set value "int_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get @s INT
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_INT temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s equip_int
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func luk_add()
 		{
 			scoreboard players operation #BASE_LUK temp = @s LUK
 			scoreboard players operation #BASE_LUK temp -= @s equip_luk
-			data modify storage ui:main luk set value [[{"score":{"objective":"LUK","name":"@s"},"font":"ui:window/stat","color":"black"},"_(",{"score":{"objective":"temp","name":"#BASE_LUK"}},"+",{"score":{"objective":"equip_luk","name":"@s"}},")"],[{"score":{"objective":"LUK","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"temp","name":"#BASE_LUK"}},{"score":{"objective":"equip_luk","name":"@s"}}],{"text":"82","font":"space:default"}]
+			data modify storage ui:main fmt.k set value "luk_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get @s LUK
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_LUK temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s equip_luk
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func accu_buff()
 		{
 			scoreboard players operation #BASE_ACCURACY temp = #ACCURACY temp
 			scoreboard players operation #BASE_ACCURACY temp -= @s accu_buff_num
-			data modify storage ui:main accuracy set value [{"score":{"objective":"temp","name":"#ACCURACY"},"font":"ui:window/stat","color":"#ff0000"},"_(",{"score":{"objective":"temp","name":"#BASE_ACCURACY"}},"+",{"score":{"objective":"accu_buff_num","name":"@s"}},")"]
+			data modify storage ui:main stat.accu_color set value "#ff0000"
+			data modify storage ui:main fmt.k set value "accu_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get #ACCURACY temp
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_ACCURACY temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s accu_buff_num
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func avoid_buff()
 		{
 			scoreboard players operation #BASE_AVOID temp = @s avoidability
 			scoreboard players operation #BASE_AVOID temp -= @s avoid_buff_num
-			data modify storage ui:main avoid set value [{"score":{"objective":"avoidability","name":"@s"},"font":"ui:window/stat","color":"#ff0000"},"_(",{"score":{"objective":"temp","name":"#BASE_AVOID"}},"+",{"score":{"objective":"avoid_buff_num","name":"@s"}},")"]
+			data modify storage ui:main stat.avoid_color set value "#ff0000"
+			data modify storage ui:main fmt.k set value "avoid_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get @s avoidability
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get #BASE_AVOID temp
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s avoid_buff_num
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		func sep_mdef_buff()
 		{
 			scoreboard players operation #MAGIC_DEFENSE temp = @s magic_defense
 			scoreboard players operation #MAGIC_DEFENSE temp += @s mdef_buff_num
-			data modify storage ui:main mdef set value [{"score":{"objective":"temp","name":"#MAGIC_DEFENSE"},"color":"#ff0000"},"_(",{"score":{"objective":"magic_defense","name":"@s"}},"+",{"score":{"objective":"mdef_buff_num","name":"@s"}},")"]
+			data modify storage ui:main stat.mdef_color set value "#ff0000"
+			data modify storage ui:main fmt.k set value "mdef_text"
+			execute store result storage ui:main fmt.a int 1 run scoreboard players get #MAGIC_DEFENSE temp
+			execute store result storage ui:main fmt.b int 1 run scoreboard players get @s magic_defense
+			execute store result storage ui:main fmt.c int 1 run scoreboard players get @s mdef_buff_num
+			function ARG(_PATH)fmt_plus with storage ui:main fmt
 		}
 		
 		folder mp_wdef_buff()
@@ -693,8 +769,17 @@ namespace stat()
 				scoreboard players operation #WEAPON_DEFENSE temp = @s weapon_defense
 				scoreboard players operation #WEAPON_DEFENSE temp += @s wdef_buff_num
 				execute if score @s wdef_buff_num matches ..-1 if score @s weapon_defense matches 1.. run function ARG(_PATH)decrease
-				execute if score @s wdef_buff_num matches ..-1 if score @s weapon_defense matches 0 run tellraw @s [{"nbt":"add_buttons[1]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":".","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat","color":"black"},"_/_",{"score":{"objective":"mp_max","name":"@s"}}],[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"mp_max","name":"@s"}}],{"text":"\uF82A\uF829\uF824","font":"space:default"},[{"text":"{","font":"ui:window/stat"},{"text":"A93","font":"space:default"},{"score":{"objective":"weapon_defense","name":"@s"},"color":"black"}]]
-				execute if score @s wdef_buff_num matches 1.. run tellraw @s [{"nbt":"add_buttons[1]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":".","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat","color":"black"},"_/_",{"score":{"objective":"mp_max","name":"@s"}}],[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"mp_max","name":"@s"}}],{"text":"\uF82A\uF829\uF824","font":"space:default"},{"text":"{","font":"ui:window/stat"},{"text":"A93","font":"space:default"},[{"score":{"objective":"temp","name":"#WEAPON_DEFENSE"},"font":"ui:window/stat","color":"#ff0000"},"_(",{"score":{"objective":"weapon_defense","name":"@s"}},"+",{"score":{"objective":"wdef_buff_num","name":"@s"}},")"]]
+				execute if score @s wdef_buff_num matches 1.. run function ARG(_PATH)increase
+			}
+			
+			func increase()
+			{
+				data modify storage ui:main stat.wdef_color set value "#ff0000"
+				data modify storage ui:main fmt.k set value "wdef_text"
+				execute store result storage ui:main fmt.a int 1 run scoreboard players get #WEAPON_DEFENSE temp
+				execute store result storage ui:main fmt.b int 1 run scoreboard players get @s weapon_defense
+				execute store result storage ui:main fmt.c int 1 run scoreboard players get @s wdef_buff_num
+				function ARG(__PATH)fmt_plus with storage ui:main fmt
 			}
 			
 			func decrease()
@@ -702,7 +787,12 @@ namespace stat()
 				scoreboard players operation #WDEF_DECREASE temp = @s wdef_buff_num
 				execute if score #WEAPON_DEFENSE temp matches ..-1 run scoreboard players operation #WDEF_DECREASE temp -= #WEAPON_DEFENSE temp
 				scoreboard players operation #WEAPON_DEFENSE temp > #0 const
-				tellraw @s [{"nbt":"add_buttons[1]","storage":"ui:main","interpret":true,"shadow_color":0},{"text":".","font":"ui:window/stat"},{"nbt":"add_buttons[-1]","storage":"ui:main","interpret":true},{"text":"A94","font":"space:default"},[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat","color":"black"},"_/_",{"score":{"objective":"mp_max","name":"@s"}}],[{"score":{"objective":"mp","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"mp_max","name":"@s"}}],{"text":"\uF82A\uF829\uF824","font":"space:default"},{"text":"{","font":"ui:window/stat"},{"text":"A93","font":"space:default"},[{"score":{"objective":"temp","name":"#WEAPON_DEFENSE"},"font":"ui:window/stat","color":"#0000ff"},"_(",{"score":{"objective":"weapon_defense","name":"@s"}},{"score":{"objective":"temp","name":"#WDEF_DECREASE"}},")"]]
+				data modify storage ui:main stat.wdef_color set value "#0000ff"
+				data modify storage ui:main fmt.k set value "wdef_text"
+				execute store result storage ui:main fmt.a int 1 run scoreboard players get #WEAPON_DEFENSE temp
+				execute store result storage ui:main fmt.b int 1 run scoreboard players get @s weapon_defense
+				execute store result storage ui:main fmt.c int 1 run scoreboard players get #WDEF_DECREASE temp
+				function ARG(__PATH)fmt_minus with storage ui:main fmt
 			}
 		}
 		
