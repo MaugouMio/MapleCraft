@@ -740,8 +740,13 @@ def build_datapack(proj_path):
 	os.mkdir(proj_path + "\\build\\" + datapack_name + "\\data")
 		
 	# generate pack.mcmeta
-	with open(proj_path + "\\build\\" + datapack_name + "\\pack.mcmeta", "w", encoding="utf-8") as pack:
-		pack.write('{\n\t"pack":\n\t{\n\t\t"pack_format": 1,\n\t\t"description": "%s"\n\t}\n}' %description)
+	src_mcmeta = proj_path + "\\pack.mcmeta"
+	dst_mcmeta = proj_path + "\\build\\" + datapack_name + "\\pack.mcmeta"
+	if os.path.exists(src_mcmeta):
+		shutil.copyfile(src_mcmeta, dst_mcmeta)
+	else:
+		with open(dst_mcmeta, "w", encoding="utf-8") as pack:
+			pack.write('{\n\t"pack":\n\t{\n\t\t"pack_format": 1,\n\t\t"description": "%s"\n\t}\n}' %description)
 		
 	build_dir = proj_path + "\\build\\" + datapack_name + "\\data\\"
 	# recursive build
