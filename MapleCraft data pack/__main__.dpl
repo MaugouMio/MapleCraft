@@ -1513,6 +1513,7 @@ namespace main()
 		scoreboard objectives add ai_slot dummy
 		scoreboard objectives add target_id dummy
 		execute as @e[type=text_display,tag=head_hp] run data modify entity @s brightness set value {sky:15,block:15}
+		execute as @e[type=item_display,tag=ldpq_eye] run data modify entity @s teleport_duration set value 0
 		schedule function mob:ai/tick 4t replace
 	}
 }

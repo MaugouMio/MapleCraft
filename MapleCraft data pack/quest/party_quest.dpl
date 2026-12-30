@@ -1850,6 +1850,11 @@ namespace party_quest() as virtual
 					
 					func run_ai()
 					{
+						execute if entity @s[tag=eye_pending_turn] run function ARG(_PATH)finish_turn
+						execute if score @s eye_move_dir matches 1 run tag @s remove eye_neg
+						execute if score @s eye_move_dir matches -1 run tag @s add eye_neg
+						execute if entity @s[tag=!eye_neg] run rotate @s 0 0
+						execute if entity @s[tag=eye_neg] run rotate @s 180 0
 						execute at @s unless score @s eye_move_dir matches 0 rotated ~ 0 run function ARG(_PATH)check_move
 						
 						scoreboard players remove @s eye_move_time 1
@@ -1863,7 +1868,7 @@ namespace party_quest() as virtual
 						execute if block ^ ^0.6 ^0.2 #skill:passable unless block ^ ^-0.6 ^0.2 #skill:passable run scoreboard players set #GLOBAL temp 1
 						execute if score #GLOBAL temp matches 0 run function ARG(_PATH)turn_on_edge
 						
-						execute at @s run function ARG(_PATH)move
+						execute if entity @s[tag=!eye_pending_turn] at @s run function ARG(_PATH)move
 					}
 					
 					func turn_on_edge()
@@ -1923,6 +1928,26 @@ namespace party_quest() as virtual
 						execute if score #RAND_RESULT number matches 28..81 run function ARG(_PATH)rand_time2
 						execute if score #RAND_RESULT number matches 82.. run function ARG(_PATH)rand_time3
 						
+						# 先切為閉眼(隱形)狀態，下一個 tick 再轉向，避免客戶端先看到轉向才隱形
+						tag @s add eye_pending_turn
+						scoreboard players set @s status 2
+						data modify entity @s Motion[2] set value 0.0
+						execute on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)hide_before_turn
+					}
+					
+					func hide_before_turn()
+					{
+						scoreboard players set @s status 2
+						scoreboard players set @s action_frame_s 2
+						scoreboard players operation @s action_frame_max = @s move_frame
+						scoreboard players set @s action_frame -1
+						execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players get @s base_model
+						execute unless entity @s[tag=close_eye] run function ARG(_PATH)close
+					}
+					
+					func finish_turn()
+					{
+						tag @s remove eye_pending_turn
 						execute unless score @s eye_move_dir matches 0 run function ARG(_PATH)rotate
 						execute if score @s eye_move_dir matches 0 run function ARG(_PATH)check_face
 						execute on passengers if entity @s[type=item_display,tag=mob_model] run scoreboard players set @s action_frame -1
@@ -1931,7 +1956,10 @@ namespace party_quest() as virtual
 					func rotate()
 					{
 						scoreboard players operation @s eye_move_dir *= #-1 const
-						execute at @s run tp @s ~ ~ ~ ~180 0
+						execute if score @s eye_move_dir matches 1 run tag @s remove eye_neg
+						execute if score @s eye_move_dir matches -1 run tag @s add eye_neg
+						execute if score @s eye_move_dir matches 1 run rotate @s 0 0
+						execute if score @s eye_move_dir matches -1 run rotate @s 180 0
 						execute at @s on passengers if entity @s[type=item_display,tag=mob_model] run rotate @s ~ ~
 					}
 					
