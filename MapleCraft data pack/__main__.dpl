@@ -5,7 +5,6 @@ description = "MapleCraft data pack"
 
 ```
 constants = [-7, -3, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 20, 22, 23, 25, 28, 30, 32, 34, 36, 40, 41, 44, 45, 46, 48, 50, 55, 56, 57, 59, 60, 64, 66, 92, 100, 125, 128, 150, 225, 250, 256, 500, 560, 700, 1000, 2000, 7000, 10000, 24000, 30000, 65536, 99999, 100000, 1000000]
-menu_book = r'''minecraft:written_book[custom_data={no_trade:1b,menu:1b},written_book_content={title:"MENU",author:"",pages:[["",{"translate":"text.menu.shortcut","font":"minecraft:uniform","bold":true},"\n",[{"text":"0","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 8"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.shortcut.equip","font":"minecraft:uniform"}]}},{"text":"1","click_event":{"action":"run_command","command":"/trigger command set 9"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.shortcut.stat","font":"minecraft:uniform"}]}},{"text":"2","click_event":{"action":"run_command","command":"/trigger command set 10"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.shortcut.skill","font":"minecraft:uniform"}]}},{"text":"9","click_event":{"action":"run_command","command":"/trigger command set 208"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.shortcut.meso","font":"minecraft:uniform"}]}}],"\n\n",{"translate":"text.menu.sys_opt","font":"minecraft:uniform","bold":true},"\n",[{"text":"3","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 11"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.sys_opt.hp_alert","font":"minecraft:uniform"}]}},{"text":"4","click_event":{"action":"run_command","command":"/trigger command set 12"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.sys_opt.mp_alert","font":"minecraft:uniform"}]}},"\n",{"text":"5","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 11"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.sys_opt.hp_alert","font":"minecraft:uniform"}]}},{"text":"6","click_event":{"action":"run_command","command":"/trigger command set 12"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.sys_opt.mp_alert","font":"minecraft:uniform"}]}}],"\n\n",{"translate":"text.menu.key_reset","font":"minecraft:uniform","bold":true},"\n",[{"text":"7","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 153"},"hover_event":{"action":"show_text","value":[{"translate":"skill.attack","font":"minecraft:uniform"}]}},"\n",{"text":"8","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 153"},"hover_event":{"action":"show_text","value":[{"translate":"skill.attack","font":"minecraft:uniform"}]}}],"\n\n",{"translate":"text.menu.reset_point","font":"minecraft:uniform","bold":true},"\n",[{"text":"A","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 219"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.reset_point.ap","font":"minecraft:uniform"}]}},{"text":"C","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 220"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.reset_point.sp","font":"minecraft:uniform"}]}},"\n",{"text":"B","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 219"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.reset_point.ap","font":"minecraft:uniform"}]}},{"text":"D","font":"ui:menu","color":"white","click_event":{"action":"run_command","command":"/trigger command set 220"},"hover_event":{"action":"show_text","value":[{"translate":"text.menu.reset_point.sp","font":"minecraft:uniform"}]}}]]]}]'''
 potion_bag = '''minecraft:bundle[custom_data={no_trade:1b},custom_name={"translate":"item.consume.potion_bag","font":"minecraft:uniform","bold":true,"italic":false},lore=[{"translate":"item.notice.untradeable","font":"minecraft:uniform","color":"#FE8811","italic":false},{"translate":"item.notice.potion.bag","font":"minecraft:uniform","color":"white","italic":false},{"translate":"item.notice.potion.bag2","font":"minecraft:uniform","color":"white","italic":false},{"translate":"item.notice.potion.bag3","font":"minecraft:uniform","color":"white","italic":false}]]'''
 
 UUID_LIST = {
@@ -306,7 +305,6 @@ namespace main()
 		```
 		print('''item replace entity @s weapon.offhand with minecraft:allay_spawn_egg[custom_model_data={floats:[10286f]},entity_data={id:"minecraft:marker",UUID:%s},custom_name={"translate":"weapon.oh_sword.0","font":"minecraft:uniform","bold":true,"italic":false},lore=[{"translate":"item.notice.for_display"}]]''' %UUID_LIST["root"])
 		print(f"item replace entity @s hotbar.7 with {potion_bag}")
-		print(f"item replace entity @s hotbar.8 with {menu_book}")
 		```
 		team join player @s
 		gamemode adventure @s
@@ -339,13 +337,45 @@ namespace main()
 		func hp_alert()
 		{
 			scoreboard players enable @s hp_warning
-			tellraw @s ["\n",{"translate":"text.tip.hp_alert","font":"minecraft:uniform","click_event":{"action":"suggest_command","command":"/trigger hp_warning set 0"},"hover_event":{"action":"show_text","value":{"translate":"text.tip.copy_to_chat"}}}]
+			scoreboard players operation #GLOBAL temp = @s hp_warning
+			scoreboard players operation #GLOBAL temp > #0 const
+			scoreboard players operation #GLOBAL temp < #100 const
+			scoreboard players operation #WARN_VAL temp = @s hp_max
+			scoreboard players operation #WARN_VAL temp *= #GLOBAL temp
+			scoreboard players operation #WARN_VAL temp /= #100 const
+			execute store result storage ui:main alert.pct int 1 run scoreboard players get #GLOBAL temp
+			execute store result storage ui:main alert.val int 1 run scoreboard players get #WARN_VAL temp
+			execute store result storage ui:main alert.max int 1 run scoreboard players get @s hp_max
+			data modify storage ui:main alert.tpl set value "/trigger hp_warning set $(v)"
+			function ARG(_PATH)hp_alert_dialog with storage ui:main alert
+			data remove storage ui:main alert
+		}
+		
+		func hp_alert_dialog()
+		{
+			$dialog show @s {type:"minecraft:confirmation",title:{translate:"text.menu.sys_opt.hp_alert",bold:1b},can_close_with_escape:1b,pause:0b,after_action:"close",body:[{type:"minecraft:plain_message",width:260,contents:{translate:"text.menu.sys_opt.hp_alert_current",with:["$(pct)","$(val)","$(max)"]}}],inputs:[{type:"minecraft:number_range",key:"v",width:220,label:{translate:"text.menu.sys_opt.hp_alert"},label_format:"options.percent_value",start:0.0f,end:100.0f,step:1.0f,initial:$(pct)f}],yes:{label:{translate:"gui.ok"},width:100,action:{type:"minecraft:dynamic/run_command",template:"$(tpl)"}},no:{label:{translate:"gui.back"},width:100,action:{type:"minecraft:show_dialog",dialog:"main:menu"}}}
 		}
 		
 		func mp_alert()
 		{
 			scoreboard players enable @s mp_warning
-			tellraw @s ["\n",{"translate":"text.tip.mp_alert","font":"minecraft:uniform","click_event":{"action":"suggest_command","command":"/trigger mp_warning set 0"},"hover_event":{"action":"show_text","value":{"translate":"text.tip.copy_to_chat"}}}]
+			scoreboard players operation #GLOBAL temp = @s mp_warning
+			scoreboard players operation #GLOBAL temp > #0 const
+			scoreboard players operation #GLOBAL temp < #100 const
+			scoreboard players operation #WARN_VAL temp = @s mp_max
+			scoreboard players operation #WARN_VAL temp *= #GLOBAL temp
+			scoreboard players operation #WARN_VAL temp /= #100 const
+			execute store result storage ui:main alert.pct int 1 run scoreboard players get #GLOBAL temp
+			execute store result storage ui:main alert.val int 1 run scoreboard players get #WARN_VAL temp
+			execute store result storage ui:main alert.max int 1 run scoreboard players get @s mp_max
+			data modify storage ui:main alert.tpl set value "/trigger mp_warning set $(v)"
+			function ARG(_PATH)mp_alert_dialog with storage ui:main alert
+			data remove storage ui:main alert
+		}
+		
+		func mp_alert_dialog()
+		{
+			$dialog show @s {type:"minecraft:confirmation",title:{translate:"text.menu.sys_opt.mp_alert",bold:1b},can_close_with_escape:1b,pause:0b,after_action:"close",body:[{type:"minecraft:plain_message",width:260,contents:{translate:"text.menu.sys_opt.mp_alert_current",with:["$(pct)","$(val)","$(max)"]}}],inputs:[{type:"minecraft:number_range",key:"v",width:220,label:{translate:"text.menu.sys_opt.mp_alert"},label_format:"options.percent_value",start:0.0f,end:100.0f,step:1.0f,initial:$(pct)f}],yes:{label:{translate:"gui.ok"},width:100,action:{type:"minecraft:dynamic/run_command",template:"$(tpl)"}},no:{label:{translate:"gui.back"},width:100,action:{type:"minecraft:show_dialog",dialog:"main:menu"}}}
 		}
 	}
 	
@@ -413,10 +443,7 @@ namespace main()
 		func reset()
 		{
 			clear @s minecraft:written_book[custom_data~{menu:1b}]
-			```
-			print(f"give @s {menu_book}")
-			```
-			tellraw @s ["\n",{"translate":"text.npc.maple_administrator.menu.reset_menu.response","font":"minecraft:uniform"},{"text":"\n==================","font":"minecraft:uniform"}]
+			dialog show @s main:menu
 		}
 		
 		func equip()
@@ -435,6 +462,20 @@ namespace main()
 		{
 			function skill:window/display
 			execute at @s run playsound minecraft:ui.menu_up player @s
+		}
+		
+		func meso()
+		{
+			scoreboard players enable @s drop_meso
+			execute store result storage ui:main meso_dlg.meso int 1 run scoreboard players get @s meso
+			data modify storage ui:main meso_dlg.tpl set value "/trigger drop_meso set $(amount)"
+			function ARG(_PATH)meso_dialog with storage ui:main meso_dlg
+			data remove storage ui:main meso_dlg
+		}
+		
+		func meso_dialog()
+		{
+			$dialog show @s {type:"minecraft:confirmation",title:{translate:"text.menu.shortcut.meso",bold:1b},can_close_with_escape:1b,pause:0b,after_action:"close",body:[{type:"minecraft:plain_message",width:300,contents:{text:"",extra:[{text:"9",font:"ui:menu",shadow_color:0},{text:" "},{translate:"text.meso.own",with:["$(meso)"]},{text:"\n\n"},{translate:"text.tip.drop_meso",click_event:{action:"copy_to_clipboard",value:"/trigger drop_meso set 10"},hover_event:{action:"show_text",value:{translate:"text.tip.copy_to_chat"}}}]}}],inputs:[{type:"minecraft:text",key:"amount",width:200,label:{translate:"text.menu.meso.drop_amount"},initial:"",max_length:10}],yes:{label:{translate:"text.menu.meso.drop"},width:100,action:{type:"minecraft:dynamic/run_command",template:"$(tpl)"}},no:{label:{translate:"gui.back"},width:100,action:{type:"minecraft:show_dialog",dialog:"main:menu"}}}
 		}
 		
 		folder key_reset()

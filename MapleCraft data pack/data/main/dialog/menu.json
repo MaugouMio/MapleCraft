@@ -1,0 +1,89 @@
+{
+	"type": "minecraft:notice",
+	"title": "",
+	"external_title": {
+		"text": "MENU"
+	},
+	"can_close_with_escape": true,
+	"pause": false,
+	"after_action": "close",
+	"body": [
+		{
+			"type": "minecraft:plain_message",
+			"width": 180,
+			"contents": {
+				"text": "",
+				"shadow_color": 0,
+				"extra": [
+					{"text": "\uE000", "font": "ui:menu", "color": "white"},
+					{"text": "\n"},
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"translate": "text.menu.shortcut", "font": "minecraft:uniform", "color": "black", "bold": true},
+					{"translate": "text.menu.shortcut", "font": "ui:menu_back", "bold": false},
+					{"text": "\uF82C\uF822\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"text": "0", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 8"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.shortcut.equip", "font": "minecraft:uniform"}}},
+					{"text": "1", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 9"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.shortcut.stat", "font": "minecraft:uniform"}}},
+					{"text": "2", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 10"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.shortcut.skill", "font": "minecraft:uniform"}}},
+					{"text": "9", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 208"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.shortcut.meso", "font": "minecraft:uniform"}}},
+					{"text": "\uF82B\uF828\uF822\n", "font": "space:default"},
+
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"translate": "text.menu.sys_opt", "font": "minecraft:uniform", "color": "black", "bold": true},
+					{"translate": "text.menu.sys_opt", "font": "ui:menu_back", "bold": false},
+					{"text": "\uF82C\uF822\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"text": "3", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 11"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.sys_opt.hp_alert", "font": "minecraft:uniform"}}},
+					{"text": "4", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 12"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.sys_opt.mp_alert", "font": "minecraft:uniform"}}},
+					{"text": "\uF82B\uF829\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"text": "5", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 11"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.sys_opt.hp_alert", "font": "minecraft:uniform"}}},
+					{"text": "6", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 12"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.sys_opt.mp_alert", "font": "minecraft:uniform"}}},
+					{"text": "\uF82B\uF829\n", "font": "space:default"},
+
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"translate": "text.menu.key_reset", "font": "minecraft:uniform", "color": "black", "bold": true},
+					{"translate": "text.menu.key_reset", "font": "ui:menu_back", "bold": false},
+					{"text": "\uF82A\uF829\uF828\uF824", "font": "space:default"},
+					{"translate": "text.menu.reset_point", "font": "minecraft:uniform", "color": "black", "bold": true},
+					{"translate": "text.menu.reset_point", "font": "ui:menu_back", "bold": false},
+					{"text": "\uF82B\uF826\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"text": "7", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 153"}, "hover_event": {"action": "show_text", "value": {"translate": "skill.attack", "font": "minecraft:uniform"}}},
+					{"text": "\uF82A\uF828\uF823", "font": "space:default"},
+					{"text": "A", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 219"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.reset_point.ap", "font": "minecraft:uniform"}}},
+					{"text": "C", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 220"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.reset_point.sp", "font": "minecraft:uniform"}}},
+					{"text": "\uF82A\uF824\n", "font": "space:default"},
+
+					{"text": "\uF828\uF827", "font": "space:default"},
+					{"text": "8", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 153"}, "hover_event": {"action": "show_text", "value": {"translate": "skill.attack", "font": "minecraft:uniform"}}},
+					{"text": "\uF82A\uF828\uF823", "font": "space:default"},
+					{"text": "B", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 219"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.reset_point.ap", "font": "minecraft:uniform"}}},
+					{"text": "D", "font": "ui:menu", "color": "white", "click_event": {"action": "run_command", "command": "/trigger command set 220"}, "hover_event": {"action": "show_text", "value": {"translate": "text.menu.reset_point.sp", "font": "minecraft:uniform"}}},
+					{"text": "\uF82A\uF824\n", "font": "space:default"},
+
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+					{"text": "\uF82C\uF829\uF821\n", "font": "space:default"},
+					{"text": "\uF82C\uF829\uF821", "font": "space:default"}
+				]
+			}
+		}
+	],
+	"action": {
+		"label": {
+			"translate": "gui.done"
+		},
+		"width": 90
+	}
+}

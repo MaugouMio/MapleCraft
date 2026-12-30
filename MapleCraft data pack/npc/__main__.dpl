@@ -7,7 +7,6 @@ namespace npc()
 			func talk()
 			{
 				tellraw @s ["\n",{"translate":"text.npc.maple_administrator.menu","font":"minecraft:uniform"}]
-				tellraw @s {"translate":"text.npc.maple_administrator.menu.reset_menu","font":"minecraft:uniform","click_event":{"action":"run_command","command":"/trigger command set -1"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}}
 				tellraw @s {"translate":"text.npc.maple_administrator.menu.how_to_projectile","font":"minecraft:uniform","click_event":{"action":"run_command","command":"/trigger command set 209"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}}
 				tellraw @s {"translate":"text.npc.maple_administrator.menu.how_to_equip","font":"minecraft:uniform","click_event":{"action":"run_command","command":"/trigger command set 210"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}}
 				tellraw @s {"translate":"text.npc.maple_administrator.menu.how_to_scroll","font":"minecraft:uniform","click_event":{"action":"run_command","command":"/trigger command set 211"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}}
