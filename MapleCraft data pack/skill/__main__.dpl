@@ -195,8 +195,8 @@ namespace attack_skill_template(skill_id) as virtual
 		execute if score @s status matches ..3 run scoreboard players set @s status 1
 		function skill:sync_knockback/run
 		
-		# face attacker player
-		tp @s ~ ~ ~ ~ 0
+		# face attacker player (only when not casting a skill)
+		execute if score @s status matches ..3 run rotate @s ~ 0
 		
 		data modify entity @s Motion set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].knock_back
 	}
@@ -429,8 +429,8 @@ namespace bullet_skill_template(skill_id) as virtual
 		execute if score @s status matches ..3 run scoreboard players set @s status 1
 		function skill:sync_knockback/run
 		
-		# face attacker player
-		tp @s ~ ~ ~ ~ 0
+		# face attacker player (only when not casting a skill)
+		execute if score @s status matches ..3 run rotate @s ~ 0
 		
 		data modify entity @s Motion set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].knock_back
 	}
@@ -5275,8 +5275,8 @@ namespace skill()
 			# 冰凍的時候順便做顏色處理
 			execute if score #SYNC_FREEZE_COLOR temp matches 1 run function skill:mob_effect/debuff/freeze_color
 			
-			# knock_back function 裡面已經設定好面向了
-			rotate @s ~ 0
+			# knock_back function 裡面已經設定好面向了（施放技能 status >= 4 時不強制轉向）
+			execute if score #STATUS temp matches ..3 run rotate @s ~ 0
 		}
 		
 		func hit_model()
