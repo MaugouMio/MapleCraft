@@ -1,9 +1,18 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/dark_eye_f_a_d/body",
-		"1": "mob/shadow_eye_f_a_d/hit",
-		"2": "mob/shadow_eye_f_a_d/hit_tear",
+		"0": {
+			"sprite": "mob/dark_eye_f_a_d/body",
+			"force_translucent": true
+		},
+		"1": {
+			"sprite": "mob/shadow_eye_f_a_d/hit",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/shadow_eye_f_a_d/hit_tear",
+			"force_translucent": true
+		},
 		"particle": "mob/dark_eye_f_a_d/body"
 	},
 	"elements": [

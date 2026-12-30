@@ -1,7 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"2": "mob/jr_sentinel/base",
+		"2": {
+			"sprite": "mob/jr_sentinel/base",
+			"force_translucent": true
+		},
 		"particle": "empty"
 	},
 	"elements": [

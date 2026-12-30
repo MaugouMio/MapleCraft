@@ -5,7 +5,10 @@
 		32
 	],
 	"textures": {
-		"2": "mob/block_golem/base",
+		"2": {
+			"sprite": "mob/block_golem/base",
+			"force_translucent": true
+		},
 		"particle": "mob/block_golem/base"
 	},
 	"elements": [

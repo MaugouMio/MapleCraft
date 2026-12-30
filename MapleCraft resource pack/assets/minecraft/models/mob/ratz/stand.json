@@ -1,8 +1,14 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/ratz/base",
-		"2": "mob/ratz/stand",
+		"0": {
+			"sprite": "mob/ratz/base",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/ratz/stand",
+			"force_translucent": true
+		},
 		"particle": "mob/ratz/base"
 	},
 	"elements": [

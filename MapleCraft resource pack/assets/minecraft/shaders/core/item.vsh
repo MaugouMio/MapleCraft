@@ -60,7 +60,7 @@ void main() {
     // alpha fade in
     if (int(Color.r * 255) == 0 && int(Color.g * 255) == 0 && Color.b < 0.4) {  // pure blue color < 0.4 was not used in any cases
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0));
-        alpha = Color.b / 0.39215; // 100.0 / 255
+        alpha = min(Color.b / 0.39215, 1.0); // 100.0 / 255
     } else {
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, Color);
         alpha = -1.0;

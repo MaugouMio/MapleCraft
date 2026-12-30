@@ -1,9 +1,18 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"1": "mob/king_slime/mouth",
-		"2": "mob/king_slime/body",
-		"3": "mob/king_slime/eye_x",
+		"1": {
+			"sprite": "mob/king_slime/mouth",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/king_slime/body",
+			"force_translucent": true
+		},
+		"3": {
+			"sprite": "mob/king_slime/eye_x",
+			"force_translucent": true
+		},
 		"particle": "mob/king_slime/eye_x"
 	},
 	"elements": [

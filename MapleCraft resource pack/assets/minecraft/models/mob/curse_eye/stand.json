@@ -1,7 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/curse_eye/stand",
+		"0": {
+			"sprite": "mob/curse_eye/stand",
+			"force_translucent": true
+		},
 		"particle": "mob/curse_eye/stand"
 	},
 	"elements": [

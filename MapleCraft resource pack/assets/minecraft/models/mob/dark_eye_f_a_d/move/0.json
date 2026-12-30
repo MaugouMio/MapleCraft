@@ -1,7 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/dark_eye_f_a_d/body",
+		"0": {
+			"sprite": "mob/dark_eye_f_a_d/body",
+			"force_translucent": true
+		},
 		"particle": "mob/dark_eye_f_a_d/body"
 	},
 	"elements": [
@@ -34,7 +37,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				},
 				"east": {
 					"uv": [
@@ -43,7 +47,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				},
 				"south": {
 					"uv": [
@@ -52,7 +57,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				},
 				"west": {
 					"uv": [
@@ -61,7 +67,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				},
 				"up": {
 					"uv": [
@@ -70,7 +77,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				},
 				"down": {
 					"uv": [
@@ -79,7 +87,8 @@
 						16,
 						16
 					],
-					"texture": "#0"
+					"texture": "#0",
+					"tintindex": 0
 				}
 			}
 		}

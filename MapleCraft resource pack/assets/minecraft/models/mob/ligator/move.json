@@ -1,8 +1,14 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/ligator/base",
-		"2": "mob/ligator/move",
+		"0": {
+			"sprite": "mob/ligator/base",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/ligator/move",
+			"force_translucent": true
+		},
 		"particle": "mob/ligator/base"
 	},
 	"elements": [

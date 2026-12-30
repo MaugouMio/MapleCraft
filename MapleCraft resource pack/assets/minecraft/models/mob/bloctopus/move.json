@@ -1,7 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/bloctopus/move",
+		"0": {
+			"sprite": "mob/bloctopus/move",
+			"force_translucent": true
+		},
 		"particle": "mob/bloctopus/move"
 	},
 	"elements": [

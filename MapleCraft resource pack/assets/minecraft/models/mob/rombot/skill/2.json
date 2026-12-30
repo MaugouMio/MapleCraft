@@ -5,8 +5,14 @@
 		32
 	],
 	"textures": {
-		"1": "mob/rombot/base",
-		"2": "mob/rombot/star2",
+		"1": {
+			"sprite": "mob/rombot/base",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/rombot/star2",
+			"force_translucent": true
+		},
 		"particle": "mob/rombot/star2"
 	},
 	"elements": [

@@ -5,7 +5,10 @@
 		32
 	],
 	"textures": {
-		"0": "mob/platoon_chronos/base",
+		"0": {
+			"sprite": "mob/platoon_chronos/base",
+			"force_translucent": true
+		},
 		"particle": "mob/platoon_chronos/base"
 	},
 	"elements": [

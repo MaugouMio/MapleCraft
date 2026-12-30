@@ -5,7 +5,10 @@
 		32
 	],
 	"textures": {
-		"0": "mob/master_chronos/base",
+		"0": {
+			"sprite": "mob/master_chronos/base",
+			"force_translucent": true
+		},
 		"particle": "mob/master_chronos/base"
 	},
 	"elements": [

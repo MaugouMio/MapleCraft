@@ -1,9 +1,18 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/green_mushroom/base",
-		"1": "mob/green_mushroom/move",
-		"2": "mob/horny_mushroom/base",
+		"0": {
+			"sprite": "mob/green_mushroom/base",
+			"force_translucent": true
+		},
+		"1": {
+			"sprite": "mob/green_mushroom/move",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/horny_mushroom/base",
+			"force_translucent": true
+		},
 		"particle": "mob/green_mushroom/base"
 	},
 	"elements": [

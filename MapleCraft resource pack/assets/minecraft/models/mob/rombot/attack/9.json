@@ -5,9 +5,18 @@
 		32
 	],
 	"textures": {
-		"1": "mob/rombot/base",
-		"2": "mob/rombot/eye",
-		"3": "mob/rombot/wave/1",
+		"1": {
+			"sprite": "mob/rombot/base",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/rombot/eye",
+			"force_translucent": true
+		},
+		"3": {
+			"sprite": "mob/rombot/wave/1",
+			"force_translucent": true
+		},
 		"particle": "mob/rombot/eye"
 	},
 	"elements": [

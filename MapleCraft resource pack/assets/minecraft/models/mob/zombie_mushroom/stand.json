@@ -1,8 +1,14 @@
 {
 	"credit": "Model generated using MrCrayfish's Model Creator (https://mrcrayfish.com/tools?id=mc)",
 	"textures": {
-		"0": "mob/zombie_mushroom/stand/0",
-		"1": "mob/zombie_mushroom/stand/1",
+		"0": {
+			"sprite": "mob/zombie_mushroom/stand/0",
+			"force_translucent": true
+		},
+		"1": {
+			"sprite": "mob/zombie_mushroom/stand/1",
+			"force_translucent": true
+		},
 		"particle": "empty"
 	},
 	"elements": [

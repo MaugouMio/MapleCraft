@@ -1,8 +1,14 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/jr_necki/base",
-		"1": "mob/jr_necki/tongue",
+		"0": {
+			"sprite": "mob/jr_necki/base",
+			"force_translucent": true
+		},
+		"1": {
+			"sprite": "mob/jr_necki/tongue",
+			"force_translucent": true
+		},
 		"particle": "mob/jr_necki/base"
 	},
 	"elements": [

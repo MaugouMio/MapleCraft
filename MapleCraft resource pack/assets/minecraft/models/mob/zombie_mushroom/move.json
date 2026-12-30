@@ -1,10 +1,22 @@
 {
 	"credit": "Model generated using MrCrayfish's Model Creator (https://mrcrayfish.com/tools?id=mc)",
 	"textures": {
-		"0": "mob/zombie_mushroom/move/0",
-		"1": "mob/zombie_mushroom/move/1",
-		"2": "mob/zombie_mushroom/move/2",
-		"3": "mob/zombie_mushroom/move/3",
+		"0": {
+			"sprite": "mob/zombie_mushroom/move/0",
+			"force_translucent": true
+		},
+		"1": {
+			"sprite": "mob/zombie_mushroom/move/1",
+			"force_translucent": true
+		},
+		"2": {
+			"sprite": "mob/zombie_mushroom/move/2",
+			"force_translucent": true
+		},
+		"3": {
+			"sprite": "mob/zombie_mushroom/move/3",
+			"force_translucent": true
+		},
 		"particle": "empty"
 	},
 	"elements": [

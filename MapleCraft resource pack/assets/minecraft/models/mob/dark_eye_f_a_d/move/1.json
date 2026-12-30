@@ -1,8 +1,14 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/dark_eye_f_a_d/body",
-		"3": "mob/dark_eye_f_a_d/1",
+		"0": {
+			"sprite": "mob/dark_eye_f_a_d/body",
+			"force_translucent": true
+		},
+		"3": {
+			"sprite": "mob/dark_eye_f_a_d/1",
+			"force_translucent": true
+		},
 		"particle": "mob/dark_eye_f_a_d/body"
 	},
 	"elements": [

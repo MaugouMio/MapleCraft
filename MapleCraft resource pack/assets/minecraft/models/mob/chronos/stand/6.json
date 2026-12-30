@@ -1,7 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mob/chronos/base",
+		"0": {
+			"sprite": "mob/chronos/base",
+			"force_translucent": true
+		},
 		"particle": "mob/chronos/base"
 	},
 	"elements": [
