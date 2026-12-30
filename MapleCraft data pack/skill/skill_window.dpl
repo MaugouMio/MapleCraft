@@ -16,40 +16,86 @@ namespace skill_window() as virtual
 	
 	func display()
 	{
-		# title
-		tellraw @s {"text":"\n\n\n\uE000\n\uE001","font":"ui:window/skill","shadow_color":0}
-		# tab
-		function ARG(_PATH)tab/add
-		tellraw @s [{"text":"\uF823","font":"space:default","shadow_color":0},{"nbt":"skill_tab[]","storage":"ui:main","interpret":true,"font":"ui:window/skill"},[{"nbt":"skill_tab_back","storage":"ui:main","interpret":true,"font":"space:default"},{"text":"3"}],[{"text":"\uE002","font":"ui:window/skill"},{"text":"B97","font":"space:default"},{"nbt":"skill_tab[]","storage":"ui:main","interpret":true}]]
-		# skill book and #job name#
-		tellraw @s [{"text":"\uE003","font":"ui:window/skill","shadow_color":0},{"text":"B94","font":"space:default"},{"score":{"objective":"skill_win_tab","name":"@s"},"font":"ui:window/skill_book/top"}]
-		tellraw @s [{"text":"\uE004","font":"ui:window/skill","shadow_color":0},{"text":"B94","font":"space:default"},{"score":{"objective":"skill_win_tab","name":"@s"},"font":"ui:window/skill_book/mid"}]
-		tellraw @s [{"text":"\uE005","font":"ui:window/skill","shadow_color":0},{"text":"B94","font":"space:default"},{"score":{"objective":"skill_win_tab","name":"@s"},"font":"ui:window/skill_book/down"}]
+		# 清空告示牌四行，避免後續技能描述組裝時重複反序列化其他行
+		data modify block 250 0 0 front_text.messages set value ["","","",""]
+		data modify storage ui:main sk set value {}
 		
+		# 準備分頁、顯示技能與捲動按鈕資料
+		function ARG(_PATH)tab/add
 		function ARG(_PATH)set_display_skills/run
-		# first skill and scroll up button
 		function ARG(_PATH)scroll/prev/add
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[0].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[0].top","storage":"ui:main","interpret":true}],{"nbt":"skill_prev_button","storage":"ui:main","interpret":true},{"text":"96","font":"space:default"},[{"text":"\uE006","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[0].bg_top","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[0].top","storage":"ui:main","interpret":true},{"nbt":"skill_prev_button","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[0].name","storage":"ui:main","interpret":true}]]
-		# first skill second half
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[0].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[0].down","storage":"ui:main","interpret":true}],{"nbt":"display_skills[0].add","storage":"ui:main","interpret":true},{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[0].bg_down","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[0].down","storage":"ui:main","interpret":true},{"nbt":"display_skills[0].add","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[0].level","storage":"ui:main","interpret":true}]]
-		# second skill
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[1].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[1].top","storage":"ui:main","interpret":true}],{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[1].bg_top","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[1].top","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[1].name","storage":"ui:main","interpret":true}]]
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[1].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[1].down","storage":"ui:main","interpret":true}],{"nbt":"display_skills[1].add","storage":"ui:main","interpret":true},{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[1].bg_down","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[1].down","storage":"ui:main","interpret":true},{"nbt":"display_skills[1].add","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[1].level","storage":"ui:main","interpret":true}]]
-		# third skill
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[2].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[2].top","storage":"ui:main","interpret":true}],{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[2].bg_top","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[2].top","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[2].name","storage":"ui:main","interpret":true}]]
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[2].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[2].down","storage":"ui:main","interpret":true}],{"nbt":"display_skills[2].add","storage":"ui:main","interpret":true},{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[2].bg_down","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[2].down","storage":"ui:main","interpret":true},{"nbt":"display_skills[2].add","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[2].level","storage":"ui:main","interpret":true}]]
-		# fourth skill first half
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[3].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[3].top","storage":"ui:main","interpret":true}],{"text":"96","font":"space:default"},[{"text":"\uE007","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[3].bg_top","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[3].top","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[3].name","storage":"ui:main","interpret":true}]]
-		# fourth skill second half and scroll down button
 		function ARG(_PATH)scroll/next/add
-		tellraw @s [{"text":"\uF825","font":"space:default","shadow_color":0},[{"nbt":"display_skills[3].event","storage":"ui:main","interpret":true},{"nbt":"display_skills[3].down","storage":"ui:main","interpret":true}],{"nbt":"display_skills[3].add","storage":"ui:main","interpret":true},{"nbt":"skill_next_button","storage":"ui:main","interpret":true},{"text":"96","font":"space:default"},[{"text":"\uE008","font":"ui:window/skill"},{"text":"B95","font":"space:default"},{"nbt":"display_skills[3].bg_down","storage":"ui:main","interpret":true},{"text":"B7","font":"space:default"},{"nbt":"display_skills[3].down","storage":"ui:main","interpret":true},{"nbt":"display_skills[3].add","storage":"ui:main","interpret":true},{"nbt":"skill_next_button","storage":"ui:main","interpret":true},{"text":"\uF822","font":"space:default"},{"nbt":"display_skills[3].level","storage":"ui:main","interpret":true}]]
-		# tail
-		tellraw @s {"text":"\uE009","font":"ui:window/skill","shadow_color":0}
-		# skill point
-		execute if score @s skill_win_tab matches 0 run tellraw @s [{"text":"\uE00A","font":"ui:window/skill","shadow_color":0},{"text":"A1","font":"space:default"},{"score":{"objective":"skill_point_beg","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"skill_point_beg","name":"@s"},"font":"ui:window/stat","color":"black"}]
-		execute unless score @s skill_win_tab matches 0 run tellraw @s [{"text":"\uE00A","font":"ui:window/skill","shadow_color":0},{"text":"A1","font":"space:default"},{"score":{"objective":"skill_point","name":"@s"},"font":"ui:window/stat_back"},{"score":{"objective":"skill_point","name":"@s"},"font":"ui:window/stat","color":"black"}]
-		# tail2
-		tellraw @s {"text":"\uE00B","font":"ui:window/skill","shadow_color":0}
+		data modify block 250 0 0 front_text.messages[0] set value ""
+		
+		# 分頁編號與剩餘技能點數
+		execute store result storage ui:main sk.tab int 1 run scoreboard players get @s skill_win_tab
+		execute if score @s skill_win_tab matches 0 store result storage ui:main sk.sp int 1 run scoreboard players get @s skill_point_beg
+		execute unless score @s skill_win_tab matches 0 store result storage ui:main sk.sp int 1 run scoreboard players get @s skill_point
+		
+		# 整理 4 個技能欄為純 macro 可直接展開的元件
+		function ARG(_PATH)prep_slot/run
+		
+		function ARG(_PATH)show_dialog with storage ui:main sk
+		data remove storage ui:main sk
+		data remove storage ui:main sk_lv
+	}
+	
+	func show_dialog()
+	{
+		$dialog show @s {type:"minecraft:notice",title:"",can_close_with_escape:1b,pause:0b,after_action:"none",body:[{type:"minecraft:plain_message",width:120,contents:{text:"",font:"ui:window/skill",shadow_color:0,extra:["\uE000\n\uE001\n",{text:"\uF823",font:"space:default"},$(tabs),{text:"$(tabs_back)3",font:"space:default"},"\uE002",{text:"B97",font:"space:default"},$(tabs),{text:"$(tabs_back)\uF82B\uF829\uF827\n",font:"space:default"},"\uE003",{text:"B94",font:"space:default"},{text:"$(tab)",font:"ui:window/skill_book/top"},{text:"\uF82B\uF826\n",font:"space:default"},"\uE004",{text:"B94",font:"space:default"},{text:"$(tab)",font:"ui:window/skill_book/mid"},{text:"\uF82B\uF825\n",font:"space:default"},"\uE005",{text:"B94",font:"space:default"},{text:"$(tab)",font:"ui:window/skill_book/down"},{text:"\uF82B\uF825\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev0_top),$(prev_btn),{text:"96",font:"space:default"},"\uE006",{text:"B95",font:"space:default"},$(bg_top0),{text:"B7",font:"space:default"},$(top0),$(prev_btn),{text:"\uF822",font:"space:default"},$(name0),$(name_back0),{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev0_down),$(add0),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_down0),{text:"B7",font:"space:default"},$(down0),$(add0),{text:"\uF822",font:"space:default"},{text:"$(lv0)",font:"minecraft:uniform",color:"black"},{text:"$(lv0)",font:"ui:window/skill_back"},{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev1_top),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_top1),{text:"B7",font:"space:default"},$(top1),{text:"\uF822",font:"space:default"},$(name1),$(name_back1),{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev1_down),$(add1),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_down1),{text:"B7",font:"space:default"},$(down1),$(add1),{text:"\uF822",font:"space:default"},{text:"$(lv1)",font:"minecraft:uniform",color:"black"},{text:"$(lv1)",font:"ui:window/skill_back"},{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev2_top),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_top2),{text:"B7",font:"space:default"},$(top2),{text:"\uF822",font:"space:default"},$(name2),$(name_back2),{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev2_down),$(add2),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_down2),{text:"B7",font:"space:default"},$(down2),$(add2),{text:"\uF822",font:"space:default"},{text:"$(lv2)",font:"minecraft:uniform",color:"black"},{text:"$(lv2)",font:"ui:window/skill_back"},{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev3_top),{text:"96",font:"space:default"},"\uE007",{text:"B95",font:"space:default"},$(bg_top3),{text:"B7",font:"space:default"},$(top3),{text:"\uF822",font:"space:default"},$(name3),$(name_back3),{text:"\uF82B\uF821\n",font:"space:default"},{text:"\uF825",font:"space:default"},$(ev3_down),$(add3),$(next_btn),{text:"96",font:"space:default"},"\uE008",{text:"B95",font:"space:default"},$(bg_down3),{text:"B7",font:"space:default"},$(down3),$(add3),$(next_btn),{text:"\uF822",font:"space:default"},{text:"$(lv3)",font:"minecraft:uniform",color:"black"},{text:"$(lv3)",font:"ui:window/skill_back"},{text:"\uF82B\uF821\n",font:"space:default"},"\uE009\n","\uE00A",{text:"A1",font:"space:default"},{text:"$(sp)",font:"ui:window/stat_back"},{text:"$(sp)",font:"ui:window/stat",color:"black"},{text:"\uF82A\uF821\n",font:"space:default"},"\uE00B"]}}],action:{label:{translate:"gui.done"},width:90,action:{type:"minecraft:run_command",command:"/trigger command set 226"}}}
+	}
+	
+	func get_level()
+	{
+		$execute store result storage ui:main sk.$(k) int 1 run scoreboard players get @s $(objective)
+	}
+	
+	folder prep_slot()
+	{
+		func run()
+		{
+			```
+			for i in range(4):
+				print(f'data modify storage ui:main sk.ev{i}_top set value {{text:"\\uF829\\uF821",font:"space:default"}}')
+				print(f'data modify storage ui:main sk.ev{i}_down set value {{text:"\\uF829\\uF821",font:"space:default"}}')
+				print(f'data modify storage ui:main sk.add{i} set value {{text:""}}')
+				print(f'data modify storage ui:main sk.bg_top{i} set from storage ui:main display_skills[{i}].bg_top')
+				print(f'data modify storage ui:main sk.bg_down{i} set from storage ui:main display_skills[{i}].bg_down')
+				print(f'data modify storage ui:main sk.top{i} set from storage ui:main display_skills[{i}].top')
+				print(f'data modify storage ui:main sk.down{i} set from storage ui:main display_skills[{i}].down')
+				print(f'data modify storage ui:main sk.name{i} set value {{text:""}}')
+				print(f'data modify storage ui:main sk.name_back{i} set value {{text:""}}')
+				print(f'data modify storage ui:main sk.lv{i} set value ""')
+				print(f'execute if data storage ui:main display_skills[{i}].event.hover_event run function ARG(_PATH)s{i}')
+			```
+		}
+		```
+		for i in range(4):
+			print(f'''
+		func s{i}()
+		{{
+			data modify storage ui:main display_skills[{i}].event.hover_event.value[-1] set from storage ui:main skill_level_info[{i}]
+			data modify storage ui:main sk.ev{i}_top set from storage ui:main display_skills[{i}].event
+			data modify storage ui:main sk.ev{i}_top.extra set value []
+			data modify storage ui:main sk.ev{i}_top.extra append from storage ui:main display_skills[{i}].top
+			data modify storage ui:main sk.ev{i}_down set from storage ui:main display_skills[{i}].event
+			data modify storage ui:main sk.ev{i}_down.extra set value []
+			data modify storage ui:main sk.ev{i}_down.extra append from storage ui:main display_skills[{i}].down
+			data modify storage ui:main sk.name{i} set from storage ui:main display_skills[{i}].name
+			data modify storage ui:main sk.name_back{i} set from storage ui:main display_skills[{i}].name
+			data modify storage ui:main sk.name_back{i}.font set value "ui:window/skill_back"
+			data remove storage ui:main sk.name_back{i}.color
+			data modify storage ui:main sk_lv set from storage ui:main display_skills[{i}].level.score
+			data modify storage ui:main sk_lv.k set value "lv{i}"
+			function ARG(__PATH)get_level with storage ui:main sk_lv
+			execute if data storage ui:main display_skills[{i}].add[1] run function ARG(_PATH)add{i}
+		}}
+		func add{i}()
+		{{
+			data modify storage ui:main sk.add{i} set value {{text:"",extra:[{{text:"\\uF82A\\uF828\\uF824",font:"space:default"}},{{text:""}},{{text:"A93",font:"space:default"}}]}}
+			data modify storage ui:main sk.add{i}.extra[1] set from storage ui:main display_skills[{i}].add[1]
+		}}''')
+		```
 	}
 	
 	func after_addition()
@@ -962,7 +1008,7 @@ namespace skill_window() as virtual
 		{
 			func add()
 			{
-				data modify storage ui:main skill_prev_button set value ""
+				data modify storage ui:main sk.prev_btn set value {text:""}
 				execute if score @s skill_win_tab matches 1 if score @s skill_win_page1 matches 1.. run function ARG(_PATH)add_button
 				execute if score @s skill_win_tab matches 2 if score @s skill_win_page2 matches 1.. run function ARG(_PATH)add_button
 				execute if score @s skill_win_tab matches 3 if score @s skill_win_page3 matches 1.. run function ARG(_PATH)add_button
@@ -971,7 +1017,7 @@ namespace skill_window() as virtual
 			
 			func add_button()
 			{
-				data modify storage ui:main skill_prev_button set value [{"text":"\uF82A\uF829\uF826","font":"space:default"},{"text":"\uE016","font":"ui:window/skill","click_event":{"action":"run_command","command":"/trigger command set 18"},"hover_event":{"action":"show_text","value":{"text":"6\n","font":"ui:main"}}},{"text":"A987"}]
+				data modify storage ui:main sk.prev_btn set value {text:"",extra:[{text:"\uF82A\uF829\uF826",font:"space:default"},{text:"\uE016",font:"ui:window/skill",click_event:{action:"run_command",command:"/trigger command set 18"},hover_event:{action:"show_text",value:{text:"6\n",font:"ui:main"}}},{text:"A987",font:"space:default"}]}
 			}
 			
 			func adjust()
@@ -988,7 +1034,7 @@ namespace skill_window() as virtual
 		{
 			func add()
 			{
-				data modify storage ui:main skill_next_button set value ""
+				data modify storage ui:main sk.next_btn set value {text:""}
 				execute if score @s skill_win_tab matches 1 if score @s skill_win_page1 < @s skill_win_page_m run function ARG(_PATH)add_button
 				execute if score @s skill_win_tab matches 2 if score @s skill_win_page2 < @s skill_win_page_m run function ARG(_PATH)add_button
 				execute if score @s skill_win_tab matches 3 if score @s skill_win_page3 < @s skill_win_page_m run function ARG(_PATH)add_button
@@ -997,7 +1043,7 @@ namespace skill_window() as virtual
 			
 			func add_button()
 			{
-				data modify storage ui:main skill_next_button set value [{"text":"\uF82A\uF829\uF826","font":"space:default"},{"text":"\uE017","font":"ui:window/skill","click_event":{"action":"run_command","command":"/trigger command set 19"},"hover_event":{"action":"show_text","value":{"text":"6\n","font":"ui:main"}}},{"text":"A987"}]
+				data modify storage ui:main sk.next_btn set value {text:"",extra:[{text:"\uF82A\uF829\uF826",font:"space:default"},{text:"\uE017",font:"ui:window/skill",click_event:{action:"run_command",command:"/trigger command set 19"},hover_event:{action:"show_text",value:{text:"6\n",font:"ui:main"}}},{text:"A987",font:"space:default"}]}
 			}
 			
 			func adjust()
@@ -1059,41 +1105,46 @@ namespace skill_window() as virtual
 		
 		func add()
 		{
-			data modify storage ui:main skill_tab_back set value ["91"]
-			execute if score @s skill_win_tab matches 0 run data modify storage ui:main skill_tab set value ["",{"text":"\uE011"}]
-			execute unless score @s skill_win_tab matches 0 run data modify storage ui:main skill_tab set value ["",{"text":"\uE00C","click_event":{"action":"run_command","command":"/trigger command set 13"}}]
+			data modify storage ui:main sk.tabs_back set value "91"
+			data modify storage ui:main sk.tabs set value {text:"",font:"ui:window/skill",extra:[{text:", "}]}
+			execute if score @s skill_win_tab matches 0 run data modify storage ui:main sk.tabs.extra append value {text:"\uE011"}
+			execute unless score @s skill_win_tab matches 0 run data modify storage ui:main sk.tabs.extra append value {text:"\uE00C",click_event:{action:"run_command",command:"/trigger command set 13"}}
 			execute if score @s job_level matches 1.. run function ARG(_PATH)first
 		}
 		
 		func first()
 		{
-			data modify storage ui:main skill_tab_back append value "91"
-			execute if score @s skill_win_tab matches 1 run data modify storage ui:main skill_tab append value {"text":"\uE012"}
-			execute unless score @s skill_win_tab matches 1 run data modify storage ui:main skill_tab append value {"text":"\uE00D","click_event":{"action":"run_command","command":"/trigger command set 14"}}
+			data modify storage ui:main sk.tabs_back set value "9191"
+			data modify storage ui:main sk.tabs.extra append value {text:", "}
+			execute if score @s skill_win_tab matches 1 run data modify storage ui:main sk.tabs.extra append value {text:"\uE012"}
+			execute unless score @s skill_win_tab matches 1 run data modify storage ui:main sk.tabs.extra append value {text:"\uE00D",click_event:{action:"run_command",command:"/trigger command set 14"}}
 			execute if score @s job_level matches 2.. run function ARG(_PATH)second
 		}
 		
 		func second()
 		{
-			data modify storage ui:main skill_tab_back append value "91"
-			execute if score @s skill_win_tab matches 2 run data modify storage ui:main skill_tab append value {"text":"\uE013"}
-			execute unless score @s skill_win_tab matches 2 run data modify storage ui:main skill_tab append value {"text":"\uE00E","click_event":{"action":"run_command","command":"/trigger command set 15"}}
+			data modify storage ui:main sk.tabs_back set value "919191"
+			data modify storage ui:main sk.tabs.extra append value {text:", "}
+			execute if score @s skill_win_tab matches 2 run data modify storage ui:main sk.tabs.extra append value {text:"\uE013"}
+			execute unless score @s skill_win_tab matches 2 run data modify storage ui:main sk.tabs.extra append value {text:"\uE00E",click_event:{action:"run_command",command:"/trigger command set 15"}}
 			execute if score @s job_level matches 3.. run function ARG(_PATH)third
 		}
 		
 		func third()
 		{
-			data modify storage ui:main skill_tab_back append value "91"
-			execute if score @s skill_win_tab matches 3 run data modify storage ui:main skill_tab append value {"text":"\uE014"}
-			execute unless score @s skill_win_tab matches 3 run data modify storage ui:main skill_tab append value {"text":"\uE00F","click_event":{"action":"run_command","command":"/trigger command set 16"}}
+			data modify storage ui:main sk.tabs_back set value "91919191"
+			data modify storage ui:main sk.tabs.extra append value {text:", "}
+			execute if score @s skill_win_tab matches 3 run data modify storage ui:main sk.tabs.extra append value {text:"\uE014"}
+			execute unless score @s skill_win_tab matches 3 run data modify storage ui:main sk.tabs.extra append value {text:"\uE00F",click_event:{action:"run_command",command:"/trigger command set 16"}}
 			execute if score @s job_level matches 4.. run function ARG(_PATH)fourth
 		}
 		
 		func fourth()
 		{
-			data modify storage ui:main skill_tab_back append value "91"
-			execute if score @s skill_win_tab matches 4 run data modify storage ui:main skill_tab append value {"text":"\uE015"}
-			execute unless score @s skill_win_tab matches 4 run data modify storage ui:main skill_tab append value {"text":"\uE010","click_event":{"action":"run_command","command":"/trigger command set 17"}}
+			data modify storage ui:main sk.tabs_back set value "9191919191"
+			data modify storage ui:main sk.tabs.extra append value {text:", "}
+			execute if score @s skill_win_tab matches 4 run data modify storage ui:main sk.tabs.extra append value {text:"\uE015"}
+			execute unless score @s skill_win_tab matches 4 run data modify storage ui:main sk.tabs.extra append value {text:"\uE010",click_event:{action:"run_command",command:"/trigger command set 17"}}
 		}
 	}
 }
