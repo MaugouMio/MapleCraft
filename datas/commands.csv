@@ -219,5 +219,6 @@
 # 保留 224 跟 225 給正式武陵道場功能使用
 # 224,if score @s map matches 925020001 at @s run function npc:dojo/so_gong/challenge
 # 225,if score @s map matches 925020001 run tellraw @s ["\n",{"translate":"text.npc.so_gong.explain.challenge","font":"minecraft:uniform"}]
+226,run dialog clear @s
 # 試玩用功能從 500 開始，避免干擾
 500,unless score @s playing_game matches 1.. if score @s level matches ..69 at @s run function main:test_job/level_up
