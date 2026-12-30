@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:dynamic",
+              "name": "minecraft:contents",
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:shulker_box",
+              "modifier": [
+                {
+                  "type": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name",
+                    "minecraft:container",
+                    "minecraft:lock",
+                    "minecraft:container_loot"
+                  ],
+                  "source": "block_entity"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

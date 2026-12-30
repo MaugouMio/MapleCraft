@@ -2,7 +2,8 @@
 //https://github.com/Godlander/objmc
 
 isCustom = 0;
-int corner = gl_VertexID % 4;
+transition = 0;
+int corner = gl_VertexIndex % 4;
 ivec2 atlasSize = textureSize(Sampler0, 0);
 vec2 onepixel = 1./atlasSize;
 ivec2 uv = ivec2((UV0 * atlasSize));
@@ -16,9 +17,9 @@ ivec2 uvoffset = ivec2(metauvoffset.r*256 + metauvoffset.g,
 ivec2 topleft = uv - uvoffset;
 
 #ifdef ENTITY
-isGUI = int(__isGUI(ProjMat));
+isGUI = int(isgui(ProjMat));
+isHand = int(ishand(ProjMat));
 ivec3 colorByte = ivec3(Color.rgb * 255);
-iconMode = 0;
 #endif
 
 //if topleft marker is correct
@@ -124,19 +125,18 @@ if (ivec4(texelFetch(Sampler0, topleft, 0)*255) == ivec4(12,34,56,78)) {
                 break;
         }
     }
+    transition = 0;
 //custom entity rotation
 #ifdef ENTITY
-    isHand = int(ishand(FogStart));
     if (any(greaterThan(autorotate,vec2(0))) && isGUI == 0) {
         //normal estimated rotation calculation from The Der Discohund
-        vec3 local = IViewRotMat * Normal;
-        float yaw = -atan(local.x, local.z);
-        float pitch = -atan(local.y, length(local.xz));
-        posoffset = rotate(vec3(vec2(pitch,yaw)*autorotate,0) + rotation) * posoffset * IViewRotMat;
+        float yaw = -atan(Normal.x, Normal.z);
+        float pitch = -atan(Normal.y, length(Normal.xz));
+        posoffset = rotate(vec3(vec2(pitch,yaw)*autorotate,0) + rotation) * posoffset;
     }
     //pure color rotation
     else if (isHand == 0) {
-        posoffset = rotate(rotation) * posoffset * IViewRotMat;
+        posoffset = rotate(rotation) * posoffset;
     }
 #endif
     //final pos and uv
@@ -144,9 +144,9 @@ if (ivec4(texelFetch(Sampler0, topleft, 0)*255) == ivec4(12,34,56,78)) {
     texCoord = (vec2(topleft.x, topleft.y+headerheight) + texCoord)/atlasSize
                 //make sure that faces with same uv beginning/ending renders
                 + vec2(onepixel.x * 0.0001 * corner, onepixel.y * 0.0001 * ((corner + 1) % 4));
-				
+
 	// custom glowing effect
-	ivec3 realVertexTexel = ivec3(texture(Sampler0, texCoord).rgb * 255);
+	ivec3 realVertexTexel = ivec3(textureLod(Sampler0, texCoord, 0.0).rgb * 255);
 	if (realVertexTexel == ivec3(1,3,5))
 		lightColor = vec4(1);
 }
@@ -167,12 +167,11 @@ else if (metauvoffset.rgb == ivec3(1,2,3)) {
 	alpha = -1;
 	lightColor = vec4(1);
 	vertexColor = vec4(1);
-	mat3 WorldMat = getWorldMat(Light0_Direction, Light1_Direction);
 	// blue color : height == 1 : 0.1
 	float height = Color.b * 25.5;
 	// red color == theta (0.0 ~ 1.0 represents 0 ~ 360 degree)
 	// green color : forward == 1 : 0.1
-	Pos += WorldMat * vec3(-sin(Color.r*PI*2) * Color.g * 25.5, Color.b * 25.5, cos(Color.r*PI*2) * Color.g * 25.5);
+	Pos += vec3(-sin(Color.r*PI*2) * Color.g * 25.5, height, cos(Color.r*PI*2) * Color.g * 25.5);
 }
 // afterimage fade out effect (need to keep Color, but green used for time offset)
 else if (metauvoffset.rgb == ivec3(1,2,4) && metauvoffset.a <= 2) {
@@ -192,16 +191,6 @@ else if (metauvoffset.rgb == ivec3(1,2,4) && metauvoffset.a <= 2) {
 		alpha = 1;
 	else
 		alpha = (5.0 - tick) / 4.0;
-}
-// custom icon item - model
-else if (colorByte == ivec3(0,218,255)) {
-	vertexColor = vec4(1);
-	iconMode = 1;
-}
-// custom icon item - icon
-else if (colorByte == ivec3(0,173,255)) {
-	vertexColor = vec4(1);
-	iconMode = 2;
 }
 #endif
 //debug

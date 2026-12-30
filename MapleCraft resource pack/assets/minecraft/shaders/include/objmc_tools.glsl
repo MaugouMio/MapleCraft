@@ -58,11 +58,11 @@ mat3 rotate(vec3 angles) {
 
 //gui item model detection from Onnowhere
 bool isgui(mat4 ProjMat) {
-    return ProjMat[3][2] == -2.0;
+    return ProjMat[2][3] == 0.0;
 }
-//first person hand item model detection from esben
-bool ishand(float FogStart) {
-    return FogStart*0.000001 > 1;
+//first person hand item model detection (Bálint nonsense)
+bool ishand(mat4 ProjMat) {
+    return abs(abs(ProjMat[3][2]) - 0.10005) < 0.0001;
 }
 
 //hue to rgb

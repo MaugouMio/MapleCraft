@@ -45,7 +45,7 @@ namespace simple_buff_template(name) as virtual
 					print(f"execute if score @s {buff}_buff_time matches 1.. run function skill:buff/{buff}/reset/run")
 				elif len(buff_info_dict[buff]["buff_list"].intersection(buff_list)) > 0:
 					print(f"execute if score @s {buff}_buff_time matches 1.. run function skill:buff/{buff}/reset/check")
-		# print(f"attribute @s minecraft:generic.luck modifier remove {simple_buff_info_dict['ARG(name)']['uuid']}")
+		# print(f"attribute @s minecraft:luck modifier remove {simple_buff_info_dict['ARG(name)']['uuid']}")
 		print(f"data remove storage skill:main buff[{{id:{buff_id}s}}]")
 		
 		print(f"execute unless score @s ARG(name)_buff_time matches 1.. run scoreboard players add #{'ARG(name)'.upper()}_BUFF_PEOPLE temp 1")
@@ -58,7 +58,7 @@ namespace simple_buff_template(name) as virtual
 		print(f'''
 			func add_{icon}()
 			{{
-				data modify storage skill:main buff append value {{id:{buff_id}s,icon:'{{"text":"{icon}","color":"#fffffa"}}',mask:'{{"text":"a","color":"#fffffa"}}'}}
+				data modify storage skill:main buff append value {{id:{buff_id}s,icon:{{"text":"{icon}","color":"#fffffa"}},mask:{{"text":"a","color":"#fffffa"}}}}
 				function skill:buff/end_write_buff
 			}}
 		''')
@@ -96,7 +96,7 @@ namespace simple_buff_template(name) as virtual
 			function skill:buff/start_write_buff
 			```
 			print(f'''
-			data modify block 250 0 0 front_text.messages[0] set value '{{"nbt":"buff[{{id:{buff_id}s}}].icon","storage":"skill:main","interpret":true,"color":"#fffffb"}}'
+			data modify block 250 0 0 front_text.messages[0] set value {{"nbt":"buff[{{id:{buff_id}s}}].icon","storage":"skill:main","interpret":true,"color":"#fffffb"}}
 			data modify storage skill:main buff[{{id:{buff_id}s}}].icon set from block 250 0 0 front_text.messages[0]
 			''')
 			```
@@ -127,8 +127,8 @@ namespace simple_buff_template(name) as virtual
 			func modify()
 			{
 				function skill:buff/start_write_buff
-				execute if score @s ARG(name)_buff_time matches 6.. run data modify block 250 0 0 front_text.messages[0] set value '{"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffa"}'
-				execute if score @s ARG(name)_buff_time matches ..5 run data modify block 250 0 0 front_text.messages[0] set value '{"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffb"}'
+				execute if score @s ARG(name)_buff_time matches 6.. run data modify block 250 0 0 front_text.messages[0] set value {"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffa"}
+				execute if score @s ARG(name)_buff_time matches ..5 run data modify block 250 0 0 front_text.messages[0] set value {"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffb"}
 				```
 				print(f"data modify storage skill:main buff[{{id:{buff_id}s}}].mask set from block 250 0 0 front_text.messages[0]")
 				```
@@ -155,7 +155,7 @@ namespace simple_buff_template(name) as virtual
 			scoreboard players reset @s ARG(name)_buff_tmax
 			function skill:buff/start_write_buff
 			```
-			# print(f"attribute @s minecraft:generic.luck modifier remove {simple_buff_info_dict['ARG(name)']['uuid']}")
+			# print(f"attribute @s minecraft:luck modifier remove {simple_buff_info_dict['ARG(name)']['uuid']}")
 			print(f"data remove storage skill:main buff[{{id:{buff_id}s}}]")
 			print(f"scoreboard players remove #{'ARG(name)'.upper()}_BUFF_PEOPLE temp 1")
 			if "ARG(name)" == "invis":
@@ -179,8 +179,9 @@ namespace simple_buff_template(name) as virtual
 				print(f"scoreboard players reset @s {buff}_buff_num")
 				print("	function stat:speed_changed/check")
 			elif buff == "jump":
-				print("	execute unless score @s action_time matches 1.. run effect clear @s minecraft:jump_boost")
-				print("	effect give @s minecraft:jump_boost infinite 0 true")
+				print(f"scoreboard players operation @s jump_strength -= @s {buff}_buff_num")
+				print(f"scoreboard players reset @s {buff}_buff_num")
+				print("	function stat:jump_changed/check")
 			else:
 				print(f"scoreboard players reset @s {buff}_buff_num")
 				if buff == "avoid":
@@ -211,7 +212,7 @@ namespace buff_template(name) as virtual
 				elif len(buff_info_dict[buff]["buff_list"].intersection(buff_list)) > 0:
 					print(f"execute if score @s {buff}_buff_time matches 1.. run function skill:buff/{buff}/reset/check")
 			else:
-				# print(f"attribute @s minecraft:generic.luck modifier remove {buff_info_dict['ARG(name)']['uuid']}")
+				# print(f"attribute @s minecraft:luck modifier remove {buff_info_dict['ARG(name)']['uuid']}")
 				print(f"data remove storage skill:main buff[{{id:{buff_id}s}}]")
 				
 		print(f"execute unless score @s ARG(name)_buff_time matches 1.. run scoreboard players add #{'ARG(name)'.upper()}_BUFF_PEOPLE temp 1")
@@ -224,7 +225,7 @@ namespace buff_template(name) as virtual
 		print(f'''
 			func add_{icon}()
 			{{
-				data modify storage skill:main buff append value {{id:{buff_id}s,icon:'{{"text":"{icon}","color":"#fffffa"}}',mask:'{{"text":"a","color":"#fffffa"}}'}}
+				data modify storage skill:main buff append value {{id:{buff_id}s,icon:{{"text":"{icon}","color":"#fffffa"}},mask:{{"text":"a","color":"#fffffa"}}}}
 				function skill:buff/end_write_buff
 			}}
 		''')
@@ -253,7 +254,7 @@ namespace buff_template(name) as virtual
 			function skill:buff/start_write_buff
 			```
 			print(f'''
-			data modify block 250 0 0 front_text.messages[0] set value '{{"nbt":"buff[{{id:{buff_id}s}}].icon","storage":"skill:main","interpret":true,"color":"#fffffb"}}'
+			data modify block 250 0 0 front_text.messages[0] set value {{"nbt":"buff[{{id:{buff_id}s}}].icon","storage":"skill:main","interpret":true,"color":"#fffffb"}}
 			data modify storage skill:main buff[{{id:{buff_id}s}}].icon set from block 250 0 0 front_text.messages[0]
 			''')
 			```
@@ -284,8 +285,8 @@ namespace buff_template(name) as virtual
 			func modify()
 			{
 				function skill:buff/start_write_buff
-				execute if score @s ARG(name)_buff_time matches 6.. run data modify block 250 0 0 front_text.messages[0] set value '{"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffa"}'
-				execute if score @s ARG(name)_buff_time matches ..5 run data modify block 250 0 0 front_text.messages[0] set value '{"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffb"}'
+				execute if score @s ARG(name)_buff_time matches 6.. run data modify block 250 0 0 front_text.messages[0] set value {"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffa"}
+				execute if score @s ARG(name)_buff_time matches ..5 run data modify block 250 0 0 front_text.messages[0] set value {"score":{"objective":"temp","name":"#NEW_MASK"},"color":"#fffffb"}
 				```
 				print(f"data modify storage skill:main buff[{{id:{buff_id}s}}].mask set from block 250 0 0 front_text.messages[0]")
 				```
@@ -318,7 +319,7 @@ namespace buff_template(name) as virtual
 			scoreboard players reset @s ARG(name)_buff_tmax
 			function skill:buff/start_write_buff
 			```
-			# print(f"attribute @s minecraft:generic.luck modifier remove {buff_info_dict['ARG(name)']['uuid']}")
+			# print(f"attribute @s minecraft:luck modifier remove {buff_info_dict['ARG(name)']['uuid']}")
 			print(f"data remove storage skill:main buff[{{id:{buff_id}s}}]")
 			print(f"scoreboard players remove #{'ARG(name)'.upper()}_BUFF_PEOPLE temp 1")
 			```
@@ -335,9 +336,9 @@ namespace buff_template(name) as virtual
 				print(f"scoreboard players reset @s {buff}_buff_num")
 				print("	function stat:speed_changed/check")
 			elif buff == "jump":
-				print("	execute unless score @s action_time matches 1.. run effect clear @s minecraft:jump_boost")
-				print("	effect give @s minecraft:jump_boost infinite 0 true")
-				print(f"scoreboard players reset @s jump_buff_num")
+				print(f"scoreboard players operation @s jump_strength -= @s {buff}_buff_num")
+				print(f"scoreboard players reset @s {buff}_buff_num")
+				print("	function stat:jump_changed/check")
 			else:
 				print(f"scoreboard players reset @s {buff}_buff_num")
 				if buff == "avoid":
@@ -394,7 +395,7 @@ namespace buff() as virtual
 	
 	func start_write_buff()
 	{
-		execute unless score #WRITING_BUFF temp matches 1.. run data modify storage skill:main buff set from entity @s Inventory[{Slot:103b}].tag.buff
+		execute unless score #WRITING_BUFF temp matches 1.. run data modify storage skill:main buff set from entity @s equipment.head.components.minecraft:custom_data.buff
 		scoreboard players add #WRITING_BUFF temp 1
 	}
 	

@@ -1,0 +1,29 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:fill_player_head",
+              "entity": "attacking_player"
+            },
+            {
+              "type": "minecraft:set_name",
+              "entity": "attacking_player",
+              "name": {
+                "selector": "@s"
+              }
+            }
+          ],
+          "condition": {
+            "type": "minecraft:killed_by_player"
+          },
+          "name": "minecraft:player_head"
+        }
+      ]
+    }
+  ]
+}

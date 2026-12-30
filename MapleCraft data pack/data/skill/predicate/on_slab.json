@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:any_of",
+  "terms": [
+    {
+      "type": "minecraft:location_check",
+      "offsetY": -1,
+      "predicate": {
+        "block": {
+          "blocks": [
+            "minecraft:iron_chain",
+            "minecraft:copper_chain"
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:location_check",
+      "offsetY": -1,
+      "predicate": {
+        "block": {
+          "blocks": "#minecraft:slabs",
+          "state": {
+            "type": "bottom"
+          }
+        }
+      }
+    }
+  ]
+}

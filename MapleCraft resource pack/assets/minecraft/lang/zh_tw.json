@@ -1010,6 +1010,7 @@
 	"item.notice.accuracy": "命中率: +%s",
 	"item.notice.avoidability": "迴避率: +%s",
 	"item.notice.speed": "移動速度: +%s",
+	"item.notice.jump": "跳躍力: +%s",
 	"item.notice.knockback": "擊退機率: %s%%",
 	"item.notice.scroll": "可使用捲軸次數: %s",
 	
@@ -1030,6 +1031,7 @@
 	"item.notice.scroll.accuracy": "命中率 +%s",
 	"item.notice.scroll.avoidability": "迴避率 +%s",
 	"item.notice.scroll.speed": "移動速度 +%s",
+	"item.notice.scroll.jump": "跳躍力 +%s",
 	"item.notice.scroll.destroy_chance": "失敗時%s%%的機率道具消失",
 	"item.notice.scroll.chaos": "將裝備的目前屬性，調整為更好或更差。",
 	
@@ -1526,10 +1528,17 @@
 	"text.menu.sys_opt": "系統選項",
 	"text.menu.sys_opt.hp_alert": "HP警告",
 	"text.menu.sys_opt.mp_alert": "MP警告",
+	"text.menu.sys_opt.hp_alert_current": "目前設定：%s%%（%s / %s HP）",
+	"text.menu.sys_opt.mp_alert_current": "目前設定：%s%%（%s / %s MP）",
+	"text.menu.meso.drop_amount": "丟棄金額",
+	"text.menu.meso.drop": "丟棄",
 	"text.menu.key_reset": "按鍵重置",
+	"text.menu.key_reset.attack": "重置普通攻擊",
 	"text.menu.reset_point": "點數重置",
 	"text.menu.reset_point.ap": "能力點數\n§6注意！投入HP與MP的點數無法重置§r",
+	"text.menu.reset_point.ap.button": "重置能力點數",
 	"text.menu.reset_point.sp": "技能點數",
+	"text.menu.reset_point.sp.button": "重置技能點數",
 	"text.menu.reset_point.ap.success": "已重置能力點數，請開啟能力值視窗進行分配。",
 	"text.menu.reset_point.sp.success": "已重置技能點數，請開啟技能視窗進行分配。",
 	
@@ -1541,7 +1550,7 @@
 	"text.shop.sell_items": "販售道具",
 	"text.shop.recharge": "補充飛鏢",
 	
-	"text.tip.drop_meso": "輸入§7\"/trigger drop_meso set <10~50000>\"§r丟棄指定數量的楓幣 §6(點擊複製)§r",
+	"text.tip.drop_meso": "你也可以輸入§7\"/trigger drop_meso set <10~50000>\"§r丟棄指定數量的楓幣 §6(點擊複製)§r",
 	"text.tip.copy_to_chat": "點擊複製到聊天室",
 	"text.tip.hp_alert": "輸入§7\"/trigger hp_warning set <0~100>\"§r設定\n當HP低於指定比例時發出警告 §6(點擊複製)§r",
 	"text.tip.mp_alert": "輸入§7\"/trigger mp_warning set <0~100>\"§r設定\n當MP低於指定比例時發出警告 §6(點擊複製)§r",

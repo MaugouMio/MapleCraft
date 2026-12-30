@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:copy_custom_data",
+  "source": {
+    "type": "minecraft:storage",
+    "source": "skill:main"
+  },
+  "ops": [
+    {
+      "source": "buff",
+      "target": "buff",
+      "op": "replace"
+    }
+  ]
+}

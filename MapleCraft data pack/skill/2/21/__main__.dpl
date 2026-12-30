@@ -126,14 +126,14 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2100000_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2100000_rate
 					execute store result storage ui:main temp[2] int 1 run scoreboard players get @s 2100000_absorb
 					
 					execute if score @s 2100000_level matches ..19 run function ARG(_PATH)get_next_level
-					execute if score @s 2100000_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2100000","with":[{"nbt":"temp[1]","storage":"ui:main"},{"nbt":"temp[2]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2100000_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2100000","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true},{"nbt":"temp[2]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -145,12 +145,12 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[3] int 1 run scoreboard players get @s 2100000_level
 					execute store result storage ui:main temp[4] int 1 run scoreboard players get @s 2100000_rate
 					execute store result storage ui:main temp[5] int 1 run scoreboard players get @s 2100000_absorb
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main"}]},{"translate":"skill.description.level.2100000","with":[{"nbt":"temp[4]","storage":"ui:main"},{"nbt":"temp[5]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2100000","with":[{"nbt":"temp[4]","storage":"ui:main","plain":true},{"nbt":"temp[5]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2100000_level 1
 					execute store result score @s 2100000_rate run data get storage ui:main temp[1]
 					execute store result score @s 2100000_absorb run data get storage ui:main temp[2]
-					execute if score @s 2100000_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2100000_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			}
 		}
@@ -215,7 +215,7 @@ namespace 21() as virtual
 				scoreboard players operation @s matk_buff_time = @s matk_buff_tmax
 				function skill:buff/matk/add_3
 				```
-				# print(f"attribute @s minecraft:generic.luck modifier add {buff_info_dict['matk']['uuid']} 3 0 add")
+				# print(f"attribute @s minecraft:luck modifier add {buff_info_dict[matk][uuid]} 3 0 add")
 				```
 			}
 			
@@ -242,14 +242,14 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2101001_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2101001_mp
 					execute store result storage ui:main temp[2] int 1 run scoreboard players get @s 2101001_time
 					
 					execute if score @s 2101001_level matches ..19 run function ARG(_PATH)get_next_level
-					execute if score @s 2101001_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2101001","with":[{"nbt":"temp[1]","storage":"ui:main"},{"nbt":"temp[0]","storage":"ui:main"},{"nbt":"temp[2]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101001_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101001","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true},{"nbt":"temp[0]","storage":"ui:main","plain":true},{"nbt":"temp[2]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -261,19 +261,19 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[3] int 1 run scoreboard players get @s 2101001_level
 					execute store result storage ui:main temp[4] int 1 run scoreboard players get @s 2101001_mp
 					execute store result storage ui:main temp[5] int 1 run scoreboard players get @s 2101001_time
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main"}]},{"translate":"skill.description.level.2101001","with":[{"nbt":"temp[4]","storage":"ui:main"},{"nbt":"temp[3]","storage":"ui:main"},{"nbt":"temp[5]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101001","with":[{"nbt":"temp[4]","storage":"ui:main","plain":true},{"nbt":"temp[3]","storage":"ui:main","plain":true},{"nbt":"temp[5]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2101001_level 1
 					execute store result score @s 2101001_mp run data get storage ui:main temp[1]
 					execute store result score @s 2101001_time run data get storage ui:main temp[2]
-					execute if score @s 2101001_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101001_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			}
 			
 			func get()
 			{
-				clear @s minecraft:ender_eye{CustomModelData:58}
-				give @s minecraft:ender_eye{CustomModelData:58,skill:1b,HideFlags:127,display:{Name:'{"translate":"skill.2101001","font":"minecraft:uniform","bold":true,"italic":false}'}} 2
+				clear @s minecraft:ender_eye[custom_model_data={floats:[58f]}]
+				give @s minecraft:ender_eye[custom_model_data={floats:[58f]},custom_data={skill:1b},custom_name={"translate":"skill.2101001","font":"minecraft:uniform","bold":true,"italic":false}] 2
 			}
 		}
 		
@@ -506,13 +506,13 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2101002_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2101002_mp
 					
 					execute if score @s 2101002_level matches ..19 run function ARG(_PATH)get_next_level
-					execute if score @s 2101002_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2101002","with":[{"nbt":"temp[1]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101002_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101002","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -523,18 +523,18 @@ namespace 21() as virtual
 					function ARG(_PATH)check
 					execute store result storage ui:main temp[2] int 1 run scoreboard players get @s 2101002_level
 					execute store result storage ui:main temp[3] int 1 run scoreboard players get @s 2101002_mp
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[2]","storage":"ui:main"}]},{"translate":"skill.description.level.2101002","with":[{"nbt":"temp[3]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[2]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101002","with":[{"nbt":"temp[3]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2101002_level 1
 					execute store result score @s 2101002_mp run data get storage ui:main temp[1]
-					execute if score @s 2101002_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101002_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			}
 			
 			func get()
 			{
-				clear @s minecraft:ender_eye{CustomModelData:59}
-				give @s minecraft:ender_eye{CustomModelData:59,skill:1b,HideFlags:127,display:{Name:'{"translate":"skill.2101002","font":"minecraft:uniform","bold":true,"italic":false}'}} 2
+				clear @s minecraft:ender_eye[custom_model_data={floats:[59f]}]
+				give @s minecraft:ender_eye[custom_model_data={floats:[59f]},custom_data={skill:1b},custom_name={"translate":"skill.2101002","font":"minecraft:uniform","bold":true,"italic":false}] 2
 			}
 		}
 		
@@ -601,7 +601,7 @@ namespace 21() as virtual
 				function ARG(_PATH)sqrt_speed/run
 				scoreboard players operation #SPEED_RATE temp -= #1000 const
 
-				execute store result entity @s ArmorItems[3].tag.AttributeModifiers[{Name:"slow"}].Amount float 0.001 run scoreboard players get #SPEED_RATE temp
+				execute store result entity @s equipment.head.components.minecraft:attribute_modifiers[{id:"minecraft:slow"}].amount double 0.001 run scoreboard players get #SPEED_RATE temp
 				
 				scoreboard players add #FOUND_ENEMY temp 1
 			}
@@ -626,13 +626,13 @@ namespace 21() as virtual
 
 				func effect_model_set()
 				{
-					data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:210020}},item_display:"head",billboard:"center"}
+					data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[210020f]}}},item_display:"head",billboard:"center"}
 					scoreboard players set @s max_life 10
 					scoreboard players set @s base_model 210020
 
 					tp @s ~ ~ ~ ~ 0
 					function skill:get_horizon_offset_color
-					execute store result entity @s item.tag.CustomPotionColor int 1 run scoreboard players operation #MODEL_COLOR temp += #VERTICAL_OFFSET temp
+					execute store result entity @s item.components.minecraft:potion_contents.custom_color int 1 run scoreboard players operation #MODEL_COLOR temp += #VERTICAL_OFFSET temp
 				}
 			}
 			
@@ -647,7 +647,7 @@ namespace 21() as virtual
 				func reset()
 				{
 					scoreboard players reset @s 2101003_time
-					data modify entity @s ArmorItems[3].tag.AttributeModifiers[{Name:"slow"}].Amount set value 0
+					data modify entity @s equipment.head.components.minecraft:attribute_modifiers[{id:"minecraft:slow"}].amount set value 0.0d
 					execute on passengers run scoreboard players reset @s[type=interaction] 2101003_time
 				}
 			}
@@ -675,14 +675,14 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2101003_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2101003_mp
 					execute store result storage ui:main temp[2] int 1 run scoreboard players get @s 2101003_time
 					
 					execute if score @s 2101003_level matches ..19 run function ARG(_PATH)get_next_level
-					execute if score @s 2101003_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2101003","with":[{"nbt":"temp[1]","storage":"ui:main"},{"nbt":"temp[2]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101003_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101003","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true},{"nbt":"temp[2]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -694,19 +694,19 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[3] int 1 run scoreboard players get @s 2101003_level
 					execute store result storage ui:main temp[4] int 1 run scoreboard players get @s 2101003_mp
 					execute store result storage ui:main temp[5] int 1 run scoreboard players get @s 2101003_time
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main"}]},{"translate":"skill.description.level.2101003","with":[{"nbt":"temp[4]","storage":"ui:main"},{"nbt":"temp[5]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[3]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101003","with":[{"nbt":"temp[4]","storage":"ui:main","plain":true},{"nbt":"temp[5]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2101003_level 1
 					execute store result score @s 2101003_mp run data get storage ui:main temp[1]
 					execute store result score @s 2101003_time run data get storage ui:main temp[2]
-					execute if score @s 2101003_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101003_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			}
 			
 			func get()
 			{
-				clear @s minecraft:ender_eye{CustomModelData:60}
-				give @s minecraft:ender_eye{CustomModelData:60,skill:1b,HideFlags:127,display:{Name:'{"translate":"skill.2101003","font":"minecraft:uniform","bold":true,"italic":false}'}} 2
+				clear @s minecraft:ender_eye[custom_model_data={floats:[60f]}]
+				give @s minecraft:ender_eye[custom_model_data={floats:[60f]},custom_data={skill:1b},custom_name={"translate":"skill.2101003","font":"minecraft:uniform","bold":true,"italic":false}] 2
 			}
 		}
 		
@@ -743,7 +743,7 @@ namespace 21() as virtual
 			func summon_bullet()
 			{
 				# max_distance should be set to (#DISTANCE temp - 1)
-				execute rotated ~ 0 run summon minecraft:item_display ^ ^ ^1 {Tags:["first_bullet","new_bullet","bullet"],item:{id:"minecraft:potion",Count:1,tag:{appear_delay:12,max_distance:8,skill_id:4,bullet_model:2101,CustomModelData:1}},item_display:"head"}
+				execute rotated ~ 0 run summon minecraft:item_display ^ ^ ^1 {Tags:["first_bullet","new_bullet","bullet"],item:{id:"minecraft:potion",count:1,components:{custom_data:{appear_delay:12,max_distance:8,skill_id:4,bullet_model:2101}, custom_model_data:{floats:[1f]}}},item_display:"head"}
 			}
 			
 			func set_numeric()
@@ -770,7 +770,7 @@ namespace 21() as virtual
 			
 			func effect_model_set()
 			{
-				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:210000}},transformation:{scale:[0.625f,0.625f,0.625f],translation:[0.0f,1.6885f,0.0f]},item_display:"head"}
+				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[210000f]}}},transformation:{scale:[0.625f,0.625f,0.625f],translation:[0.0f,1.6885f,0.0f]},item_display:"head"}
 				scoreboard players set @s max_life 20
 				scoreboard players set @s base_model 210000
 				
@@ -786,13 +786,13 @@ namespace 21() as virtual
 			
 			func hit_effect_model_set()
 			{
-				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:210030}},item_display:"head",billboard:"center"}
+				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[210030f]}}},item_display:"head",billboard:"center"}
 				scoreboard players set @s max_life 9
 				scoreboard players set @s base_model 210030
 
 				tp @s ~ ~ ~ ~ 0
 				function skill:get_horizon_offset_color
-				execute store result entity @s item.tag.CustomPotionColor int 1 run scoreboard players operation #MODEL_COLOR temp += #OFFSET_Y temp
+				execute store result entity @s item.components.minecraft:potion_contents.custom_color int 1 run scoreboard players operation #MODEL_COLOR temp += #OFFSET_Y temp
 			}
 			
 			func append_scheduler()
@@ -829,7 +829,7 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0, 0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2101004_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2101004_mp
@@ -837,7 +837,7 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[3] int 1 run scoreboard players get @s 2101004_mastery
 					
 					execute if score @s 2101004_level matches ..29 run function ARG(_PATH)get_next_level
-					execute if score @s 2101004_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2101004","with":[{"nbt":"temp[1]","storage":"ui:main"},{"nbt":"temp[2]","storage":"ui:main"},{"nbt":"temp[3]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101004_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101004","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true},{"nbt":"temp[2]","storage":"ui:main","plain":true},{"nbt":"temp[3]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -850,20 +850,20 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[5] int 1 run scoreboard players get @s 2101004_mp
 					execute store result storage ui:main temp[6] int 1 run scoreboard players get @s 2101004_attack
 					execute store result storage ui:main temp[7] int 1 run scoreboard players get @s 2101004_mastery
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[4]","storage":"ui:main"}]},{"translate":"skill.description.level.2101004","with":[{"nbt":"temp[5]","storage":"ui:main"},{"nbt":"temp[6]","storage":"ui:main"},{"nbt":"temp[7]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[4]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101004","with":[{"nbt":"temp[5]","storage":"ui:main","plain":true},{"nbt":"temp[6]","storage":"ui:main","plain":true},{"nbt":"temp[7]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2101004_level 1
 					execute store result score @s 2101004_mp run data get storage ui:main temp[1]
 					execute store result score @s 2101004_attack run data get storage ui:main temp[2]
 					execute store result score @s 2101004_mastery run data get storage ui:main temp[3]
-					execute if score @s 2101004_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101004_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			}
 			
 			func get()
 			{
-				clear @s minecraft:ender_eye{CustomModelData:61}
-				give @s minecraft:ender_eye{CustomModelData:61,skill:1b,HideFlags:127,display:{Name:'{"translate":"skill.2101004","font":"minecraft:uniform","bold":true,"italic":false}'}} 2
+				clear @s minecraft:ender_eye[custom_model_data={floats:[61f]}]
+				give @s minecraft:ender_eye[custom_model_data={floats:[61f]},custom_data={skill:1b},custom_name={"translate":"skill.2101004","font":"minecraft:uniform","bold":true,"italic":false}] 2
 			}
 		}
 		
@@ -900,7 +900,7 @@ namespace 21() as virtual
 			func summon_bullet()
 			{
 				# max_distance should be set to (#DISTANCE temp - 1)
-				execute rotated ~ 0 run summon minecraft:item_display ^ ^ ^1 {Tags:["first_bullet","new_bullet","bullet"],item:{id:"minecraft:potion",Count:1,tag:{appear_delay:11,max_distance:8,skill_id:3,bullet_model:2100,CustomModelData:1}},item_display:"head"}
+				execute rotated ~ 0 run summon minecraft:item_display ^ ^ ^1 {Tags:["first_bullet","new_bullet","bullet"],item:{id:"minecraft:potion",count:1,components:{custom_data:{appear_delay:11,max_distance:8,skill_id:3,bullet_model:2100}, custom_model_data:{floats:[1f]}}},item_display:"head"}
 			}
 			
 			func set_numeric()
@@ -948,13 +948,13 @@ namespace 21() as virtual
 			
 			func effect_model_set()
 			{
-				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:210039}},item_display:"head",billboard:"center"}
+				data merge entity @s {Tags:["model_animation"],item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[210039f]}}},item_display:"head",billboard:"center"}
 				scoreboard players set @s max_life 12
 				scoreboard players set @s base_model 210039
 
 				tp @s ~ ~ ~ ~ 0
 				function skill:get_horizon_offset_color
-				execute store result entity @s item.tag.CustomPotionColor int 1 run scoreboard players operation #MODEL_COLOR temp += #OFFSET_Y temp
+				execute store result entity @s item.components.minecraft:potion_contents.custom_color int 1 run scoreboard players operation #MODEL_COLOR temp += #OFFSET_Y temp
 			}
 			
 			func append_scheduler()
@@ -986,7 +986,7 @@ namespace 21() as virtual
 				
 				func set_description()
 				{
-					data modify block 250 0 0 front_text.messages[0] set value '""'
+					data modify block 250 0 0 front_text.messages[0] set value ""
 					data modify storage ui:main temp set value [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 					execute store result storage ui:main temp[0] int 1 run scoreboard players get @s 2101005_level
 					execute store result storage ui:main temp[1] int 1 run scoreboard players get @s 2101005_mp
@@ -996,7 +996,7 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[5] int 1 run scoreboard players get @s 2101005_poison
 					
 					execute if score @s 2101005_level matches ..29 run function ARG(_PATH)get_next_level
-					execute if score @s 2101005_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main"}]},{"translate":"skill.description.level.2101005","with":[{"nbt":"temp[1]","storage":"ui:main"},{"nbt":"temp[2]","storage":"ui:main"},{"nbt":"temp[3]","storage":"ui:main"},{"nbt":"temp[4]","storage":"ui:main"},{"nbt":"temp[5]","storage":"ui:main"}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101005_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.current","with":[{"nbt":"temp[0]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101005","with":[{"nbt":"temp[1]","storage":"ui:main","plain":true},{"nbt":"temp[2]","storage":"ui:main","plain":true},{"nbt":"temp[3]","storage":"ui:main","plain":true},{"nbt":"temp[4]","storage":"ui:main","plain":true},{"nbt":"temp[5]","storage":"ui:main","plain":true}]},{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 					data modify storage ui:main skill_level_info append from block 250 0 0 front_text.messages[0]
 				}
 				
@@ -1011,7 +1011,7 @@ namespace 21() as virtual
 					execute store result storage ui:main temp[9] int 1 run scoreboard players get @s 2101005_mastery
 					execute store result storage ui:main temp[10] int 1 run scoreboard players get @s 2101005_rate
 					execute store result storage ui:main temp[11] int 1 run scoreboard players get @s 2101005_poison
-					data modify block 250 0 0 front_text.messages[0] set value '[{"translate":"skill.description.level.next","with":[{"nbt":"temp[6]","storage":"ui:main"}]},{"translate":"skill.description.level.2101005","with":[{"nbt":"temp[7]","storage":"ui:main"},{"nbt":"temp[8]","storage":"ui:main"},{"nbt":"temp[9]","storage":"ui:main"},{"nbt":"temp[10]","storage":"ui:main"},{"nbt":"temp[11]","storage":"ui:main"}]}]'
+					data modify block 250 0 0 front_text.messages[0] set value [{"translate":"skill.description.level.next","with":[{"nbt":"temp[6]","storage":"ui:main","plain":true}]},{"translate":"skill.description.level.2101005","with":[{"nbt":"temp[7]","storage":"ui:main","plain":true},{"nbt":"temp[8]","storage":"ui:main","plain":true},{"nbt":"temp[9]","storage":"ui:main","plain":true},{"nbt":"temp[10]","storage":"ui:main","plain":true},{"nbt":"temp[11]","storage":"ui:main","plain":true}]}]
 					
 					scoreboard players remove @s 2101005_level 1
 					execute store result score @s 2101005_mp run data get storage ui:main temp[1]
@@ -1019,11 +1019,11 @@ namespace 21() as virtual
 					execute store result score @s 2101005_mastery run data get storage ui:main temp[3]
 					execute store result score @s 2101005_rate run data get storage ui:main temp[4]
 					execute store result score @s 2101005_poison run data get storage ui:main temp[5]
-					execute if score @s 2101005_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value '["\\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]'
+					execute if score @s 2101005_level matches 1.. run data modify block 250 0 0 front_text.messages[0] set value ["\n",{"nbt":"front_text.messages[0]","block":"250 0 0","interpret":true}]
 				}
 			```
 			for i in range(30):
-				print(f'''
+				print(f"""
 				func {i+1}()
 				{{
 					scoreboard players set @s 2101005_mp {i//15*10+10}
@@ -1032,14 +1032,14 @@ namespace 21() as virtual
 					scoreboard players set @s 2101005_rate {i+31}
 					scoreboard players set @s 2101005_poison {i//3*4+4}
 				}}
-				''')
+				""")
 			```
 			}
 			
 			func get()
 			{
-				clear @s minecraft:ender_eye{CustomModelData:62}
-				give @s minecraft:ender_eye{CustomModelData:62,skill:1b,HideFlags:127,display:{Name:'{"translate":"skill.2101005","font":"minecraft:uniform","bold":true,"italic":false}'}} 2
+				clear @s minecraft:ender_eye[custom_model_data={floats:[62f]}]
+				give @s minecraft:ender_eye[custom_model_data={floats:[62f]},custom_data={skill:1b},custom_name={"translate":"skill.2101005","font":"minecraft:uniform","bold":true,"italic":false}] 2
 			}
 		}
 	}

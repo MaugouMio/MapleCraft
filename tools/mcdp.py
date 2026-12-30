@@ -40,7 +40,7 @@ class Folder:
 			sub_dir = dir + self.name
 			os.mkdir(sub_dir)
 			if self.is_namespace:
-				sub_dir += "\\functions"
+				sub_dir += "\\function"
 				os.mkdir(sub_dir)
 			
 			for key in self.items.keys():
@@ -740,8 +740,13 @@ def build_datapack(proj_path):
 	os.mkdir(proj_path + "\\build\\" + datapack_name + "\\data")
 		
 	# generate pack.mcmeta
-	with open(proj_path + "\\build\\" + datapack_name + "\\pack.mcmeta", "w", encoding="utf-8") as pack:
-		pack.write('{\n\t"pack":\n\t{\n\t\t"pack_format": 1,\n\t\t"description": "%s"\n\t}\n}' %description)
+	src_mcmeta = proj_path + "\\pack.mcmeta"
+	dst_mcmeta = proj_path + "\\build\\" + datapack_name + "\\pack.mcmeta"
+	if os.path.exists(src_mcmeta):
+		shutil.copyfile(src_mcmeta, dst_mcmeta)
+	else:
+		with open(dst_mcmeta, "w", encoding="utf-8") as pack:
+			pack.write('{\n\t"pack":\n\t{\n\t\t"pack_format": 1,\n\t\t"description": "%s"\n\t}\n}' %description)
 		
 	build_dir = proj_path + "\\build\\" + datapack_name + "\\data\\"
 	# recursive build
@@ -757,8 +762,8 @@ def build_datapack(proj_path):
 		os.mkdir(build_dir + "minecraft")
 	if not os.path.isdir(build_dir + "minecraft\\tags"):
 		os.mkdir(build_dir + "minecraft\\tags")
-	if not os.path.isdir(build_dir + "minecraft\\tags\\functions"):
-		os.mkdir(build_dir + "minecraft\\tags\\functions")
+	if not os.path.isdir(build_dir + "minecraft\\tags\\function"):
+		os.mkdir(build_dir + "minecraft\\tags\\function")
 	
 	for key in tags.keys():
 		exist_tags = set()
@@ -767,7 +772,7 @@ def build_datapack(proj_path):
 			if tag not in exist_tags:
 				tag_order.append(tag)
 				exist_tags.add(tag)
-		with open(build_dir + "minecraft\\tags\\functions\\" + key + ".json", "w", encoding="utf-8") as f:
+		with open(build_dir + "minecraft\\tags\\function\\" + key + ".json", "w", encoding="utf-8") as f:
 			f.write('{\n\t"values":[\n\t\t%s\n\t]\n}' %",\n\t\t".join(tag_order))
 	
 	# copy side packages

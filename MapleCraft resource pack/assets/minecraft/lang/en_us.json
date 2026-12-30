@@ -990,6 +990,7 @@
 	"item.notice.accuracy": "ACCURACY: +%s",
 	"item.notice.avoidability": "AVOIDABILITY: +%s",
 	"item.notice.speed": "SPEED: +%s",
+	"item.notice.jump": "JUMP: +%s",
 	"item.notice.knockback": "THE RATE OF KNOCK-BACK: %s%%",
 	"item.notice.scroll": "NUMBER OF UPGRADES AVAILABLE: %s",
 	
@@ -1010,6 +1011,7 @@
 	"item.notice.scroll.accuracy": "accuracy +%s",
 	"item.notice.scroll.avoidability": "avoidability +%s",
 	"item.notice.scroll.speed": "speed +%s",
+	"item.notice.scroll.jump": "jump +%s",
 	"item.notice.scroll.destroy_chance": "If failed, the item will be destroyed at a %s%% rate.",
 	"item.notice.scroll.chaos": "Alters the equipment for better or worse.",
 	
@@ -1506,10 +1508,17 @@
 	"text.menu.sys_opt": "SYSTEM OPTION",
 	"text.menu.sys_opt.hp_alert": "HP ALERT",
 	"text.menu.sys_opt.mp_alert": "MP ALERT",
+	"text.menu.sys_opt.hp_alert_current": "Current: %s%% (%s / %s HP)",
+	"text.menu.sys_opt.mp_alert_current": "Current: %s%% (%s / %s MP)",
+	"text.menu.meso.drop_amount": "Drop Amount",
+	"text.menu.meso.drop": "Drop",
 	"text.menu.key_reset": "KEY RESET",
+	"text.menu.key_reset.attack": "Reset Attack Key",
 	"text.menu.reset_point": "POINT RESET",
 	"text.menu.reset_point.ap": "Ability Point\n§6The points added to HP or MP will not be reset!§r",
+	"text.menu.reset_point.ap.button": "Reset AP",
 	"text.menu.reset_point.sp": "Skill Point",
+	"text.menu.reset_point.sp.button": "Reset SP",
 	"text.menu.reset_point.ap.success": "Your ability points have been reset! Open the CHAR STATS window to allocate them.",
 	"text.menu.reset_point.sp.success": "Your skill points have been reset! Open the SKILLS window to allocate them.",
 	
@@ -1521,7 +1530,7 @@
 	"text.shop.sell_items": "Sell Items",
 	"text.shop.recharge": "Recharge",
 	
-	"text.tip.drop_meso": "Enter §7\"/trigger drop_meso set <10~50000>\"§r to drop specified amount of mesos. §6(Click to copy)§r",
+	"text.tip.drop_meso": "You can also enter §7\"/trigger drop_meso set <10~50000>\"§r to drop a specified amount of mesos. §6(Click to copy)§r",
 	"text.tip.copy_to_chat": "Copy to chat",
 	"text.tip.hp_alert": "Enter §7\"/trigger hp_warning set <0~100>\"§r to set the percentage for HP alert. §6(Click to copy)§r",
 	"text.tip.mp_alert": "Enter §7\"/trigger mp_warning set <0~100>\"§r to set the percentage for HP alert. §6(Click to copy)§r",

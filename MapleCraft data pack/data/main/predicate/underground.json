@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "minecraft:location": {
+      "position": {
+        "y": {
+          "min": -1000,
+          "max": -65
+        }
+      }
+    }
+  }
+}

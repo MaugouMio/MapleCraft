@@ -406,49 +406,100 @@ namespace bar_display()
 			execute summon minecraft:item_display run function ARG(_PATH)head_set
 			execute summon minecraft:item_display run function ARG(_PATH)body_set
 			execute summon minecraft:item_display run function ARG(_PATH)tomb_set
+			schedule function ARG(_PATH)ghost_anim 2t replace
 			
 			scoreboard players add #TOMB_AMOUNT temp 1
 			forceload add ~ ~
-			tellraw @s [{"text":"0_1\n2_3\n4_5\n6_7\n8_9\na_b\nc_d\n","font":"ui:window/death"},{"text":"\uF82A\uF829\uF828\uF823","font":"space:default"},{"text":"2","font":"ui:main","clickEvent":{"action":"run_command","value":"/trigger command set 7"},"hoverEvent":{"action":"show_text","contents":{"text":"3","font":"ui:main"}}},{"text":"B94","font":"space:default"},{"text":"e_f\ng_h","font":"ui:window/death"}]
+			tellraw @s [{"text":"0_1\n2_3\n4_5\n6_7\n8_9\na_b\nc_d\n","font":"ui:window/death"},{"text":"\uF82A\uF829\uF828\uF823","font":"space:default"},{"text":"2","font":"ui:main","click_event":{"action":"run_command","command":"/trigger command set 7"},"hover_event":{"action":"show_text","value":{"text":"3","font":"ui:main"}}},{"text":"B94","font":"space:default"},{"text":"e_f\ng_h","font":"ui:window/death"}]
 		}
 		
 		func drop_exp()
 		{
+			# 扣經驗比例：(10 - floor(LUK / 10))%，最小為 5%
+			scoreboard players operation #LOSS_PCT temp = @s LUK
+			scoreboard players operation #LOSS_PCT temp /= #10 const
+			scoreboard players set #GLOBAL temp 10
+			scoreboard players operation #GLOBAL temp -= #LOSS_PCT temp
+			scoreboard players operation #GLOBAL temp > #5 const
+			scoreboard players operation #LOSS_PCT temp = #GLOBAL temp
+			
 			scoreboard players operation #GLOBAL temp = @s exp_max
-			scoreboard players operation #GLOBAL temp /= #10 const
+			execute if score @s exp_max matches ..200000000 run scoreboard players operation #GLOBAL temp *= #LOSS_PCT temp
+			scoreboard players operation #GLOBAL temp /= #100 const
+			execute if score @s exp_max matches 200000001.. run scoreboard players operation #GLOBAL temp *= #LOSS_PCT temp
+			
 			scoreboard players operation @s exp -= #GLOBAL temp
 			scoreboard players operation @s exp > #0 const
 		}
 
 		func head_set()
 		{
-			data merge entity @s {Tags:["dead_decoration"],CustomNameVisible:1,transformation:{scale:[1.2f,1.2f,1.2f]}}
+			data merge entity @s {Tags:["dead_decoration","dead_ghost"],CustomNameVisible:1,teleport_duration:5,transformation:{translation:[0.0f,0.0f,0.0f],scale:[1.2f,1.2f,1.2f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
 			item replace entity @s container.0 from block 250 1 0 container.0
-			data modify entity @s CustomName set from entity @s item.tag.display.Name
+			data modify entity @s CustomName set from entity @s item.components.minecraft:custom_name
 			
 			tp @s ~ ~2 ~ ~180 0
+			execute at @s run tp @s ^0.25 ^ ^
+			scoreboard players set @s life 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 
 		func body_set()
 		{
-			data merge entity @s {Tags:["dead_decoration"],transformation:{translation:[0.0f,1.5f,0.0f],scale:[0.75f,0.75f,0.75f]},item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:2}}}
-			tp @s ~ ~ ~ ~180 0
+			data merge entity @s {Tags:["dead_decoration","dead_ghost"],teleport_duration:5,transformation:{translation:[0.0f,0.0f,0.0f],scale:[0.75f,0.75f,0.75f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},item:{id:"minecraft:potion",count:1,components:{custom_model_data:{floats:[2f]}}}}
+			tp @s ~ ~1.5 ~ ~180 0
+			execute at @s run tp @s ^0.25 ^ ^
+			scoreboard players set @s life 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 
 		func tomb_set()
 		{
-			data merge entity @s {Tags:["dead_decoration","tomb"],transformation:{translation:[0.0f,10.6f,0.0f]},item:{id:"minecraft:potion",Count:1b,tag:{CustomModelData:3,CustomPotionColor:-1}},item_display:"head"}
-			execute store result score @s temp run schedule function ARG(_PATH)tomb_anim 1t append
-			tp @s ~ ~ ~ ~ 0
+			data merge entity @s {Tags:["dead_decoration","tomb"],transformation:{translation:[0.0f,8.672f,0.0f],scale:[1.0f,1.0f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},item:{id:"minecraft:potion",count:1,components:{potion_contents:{custom_color:-1},custom_model_data:{floats:[3f]}}},item_display:"head"}
+			scoreboard players set @s life 0
+			execute store result score @s temp run schedule function ARG(_PATH)tomb_anim 2t append
+			execute rotated ~ 0 run tp @s ^ ^ ^0.75 ~ 0
 			scoreboard players operation @s number = #GLOBAL temp
 		}
 		
 		func tomb_anim()
 		{
 			execute store result score #GLOBAL temp run time query gametime
-			execute as @e[type=item_display,tag=tomb] if score @s temp = #GLOBAL temp run data merge entity @s {transformation:{translation:[0.0f,2.6f,0.0f]},interpolation_duration:13,start_interpolation:0}
+			execute as @e[type=item_display,tag=tomb] if score @s temp = #GLOBAL temp run function ARG(_PATH)tomb_step
+		}
+		
+		func tomb_step()
+		{
+			scoreboard players add @s life 1
+			execute if score @s life matches 1 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,8.450f,0.0f],left_rotation:[0.0f,0.866025f,0.0f,0.5f]}}
+			execute if score @s life matches 2 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,7.783f,0.0f],left_rotation:[0.0f,0.866025f,0.0f,-0.5f]}}
+			execute if score @s life matches 3 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,6.672f,0.0f],left_rotation:[0.0f,0.0f,0.0f,-1.0f]}}
+			execute if score @s life matches 4 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,5.116f,0.0f],left_rotation:[0.0f,-0.866025f,0.0f,-0.5f]}}
+			execute if score @s life matches 5 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,3.116f,0.0f],left_rotation:[0.0f,-0.866025f,0.0f,0.5f]}}
+			execute if score @s life matches 6 run data merge entity @s {interpolation_duration:2,start_interpolation:0,transformation:{translation:[0.0f,0.672f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+			execute if score @s life matches ..5 store result score @s temp run schedule function ARG(_PATH)tomb_anim 2t append
+		}
+		
+		func ghost_anim()
+		{
+			execute unless entity @e[type=item_display,tag=dead_ghost] run return 0
+			execute as @e[type=item_display,tag=dead_ghost] at @s run function ARG(_PATH)ghost_step
+			schedule function ARG(_PATH)ghost_anim 5t replace
+		}
+		
+		func ghost_step()
+		{
+			scoreboard players add @s life 1
+			execute if score @s life matches 8.. run scoreboard players set @s life 0
+			
+			execute if score @s life matches 1 run tp @s ^-0.0732 ^0.1768 ^
+			execute if score @s life matches 2 run tp @s ^-0.1768 ^0.0732 ^
+			execute if score @s life matches 3 run tp @s ^-0.1768 ^-0.0732 ^
+			execute if score @s life matches 4 run tp @s ^-0.0732 ^-0.1768 ^
+			execute if score @s life matches 5 run tp @s ^0.0732 ^-0.1768 ^
+			execute if score @s life matches 6 run tp @s ^0.1768 ^-0.0732 ^
+			execute if score @s life matches 7 run tp @s ^0.1768 ^0.0732 ^
+			execute if score @s life matches 0 run tp @s ^0.0732 ^0.1768 ^
 		}
 		
 		func revive()
@@ -478,7 +529,7 @@ namespace bar_display()
 			func clear()
 			{
 				function ARG(__PATH)remove_dead_decoration/reset
-				execute as @e[type=item_display,tag=dead_decoration,distance=..3] if score @s number = #GLOBAL temp run kill @s
+				execute as @e[type=item_display,tag=dead_decoration,distance=..5] if score @s number = #GLOBAL temp run kill @s
 				execute as @e[type=item_display,tag=tomb] at @s run forceload add ~ ~
 			}
 		}
@@ -616,12 +667,28 @@ namespace bar_display()
 			
 			function ARG(_PATH)get_exp_show/calculate
 			
-			execute unless score @s hp_flash matches 0.. run data modify storage bar:main hp_flash set value "-"
-			execute unless score @s mp_flash matches 0.. run data modify storage bar:main mp_flash set value "-"
-			execute if score @s hp_flash matches 0.. run execute store result storage bar:main hp_flash int 1 run scoreboard players get @s hp_flash
-			execute if score @s mp_flash matches 0.. run execute store result storage bar:main mp_flash int 1 run scoreboard players get @s mp_flash
+			data modify storage bar:main hp_flash set value "-"
+			execute if score @s hp_flash matches 0..9 run function ARG(_PATH)set_hp_flash
+			data modify storage bar:main mp_flash set value "-"
+			execute if score @s mp_flash matches 0..9 run function ARG(_PATH)set_mp_flash
 			
-			title @s actionbar [{"text":"A83","font":"space:default"},{"text":"4","font":"ui:stats_bar/hp_mp"},{"text":"92","font":"space:default"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num_back"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num_back2"},{"text":"\uF822","font":"space:default"},{"text":"0","font":"ui:stats_bar/hp_mp","color":"#fffff9"},{"text":"CA86","font":"space:default"},{"nbt":"hp[0]","storage":"bar:main","font":"ui:stats_bar/hp1"},{"text":"1","font":"space:default"},{"nbt":"hp[1]","storage":"bar:main","font":"ui:stats_bar/hp10"},{"nbt":"hp[2]","storage":"bar:main","font":"ui:stats_bar/hp100"},{"nbt":"hp[0]","storage":"bar:main","font":"ui:stats_bar/bar_back1"},{"nbt":"hp[1]","storage":"bar:main","font":"ui:stats_bar/bar_back10"},{"nbt":"hp[2]","storage":"bar:main","font":"ui:stats_bar/bar_back100"},{"text":"\uF828\uF827","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num","color":"#fffff9"},{"score":{"name":"@s","objective":"hp"}},"/",{"score":{"name":"@s","objective":"hp_max"}},"]"],{"text":"87","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num_back"},{"score":{"name":"@s","objective":"hp"}},"/",{"score":{"name":"@s","objective":"hp_max"}},"]"],{"text":"\uF82B\uF829\uF828\uF821","font":"space:default"},{"nbt":"mp[0]","storage":"bar:main","font":"ui:stats_bar/mp1"},{"text":"1","font":"space:default"},{"nbt":"mp[1]","storage":"bar:main","font":"ui:stats_bar/mp10"},{"nbt":"mp[2]","storage":"bar:main","font":"ui:stats_bar/mp100"},{"nbt":"mp[0]","storage":"bar:main","font":"ui:stats_bar/bar_back1"},{"nbt":"mp[1]","storage":"bar:main","font":"ui:stats_bar/bar_back10"},{"nbt":"mp[2]","storage":"bar:main","font":"ui:stats_bar/bar_back100"},{"text":"\uF829\uF822","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num","color":"#fffff9"},{"score":{"name":"@s","objective":"mp"}},"/",{"score":{"name":"@s","objective":"mp_max"}},"]"],{"text":"92","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num_back"},{"score":{"name":"@s","objective":"mp"}},"/",{"score":{"name":"@s","objective":"mp_max"}},"]"],{"text":"B97","font":"space:default"},{"text":"1","font":"ui:stats_bar/hp_mp"},{"text":"CA9","font":"space:default"},{"nbt":"hp_flash","storage":"bar:main","font":"ui:stats_bar/bar_flash"},{"text":"2","font":"space:default"},{"nbt":"mp_flash","storage":"bar:main","font":"ui:stats_bar/bar_flash"},{"text":"2","font":"ui:stats_bar/hp_mp","color":"#fffff9"},{"text":"B987","font":"space:default"},{"nbt":"exp[0]","storage":"bar:main","font":"ui:stats_bar/exp1"},{"text":"1","font":"space:default"},{"nbt":"exp[1]","storage":"bar:main","font":"ui:stats_bar/exp10"},{"nbt":"exp[2]","storage":"bar:main","font":"ui:stats_bar/exp100"},{"nbt":"exp[0]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back1"},{"nbt":"exp[1]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back10"},{"nbt":"exp[2]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back100"},{"text":"\uF829\uF826","font":"space:default"},[{"score":{"name":"@s","objective":"exp"},"font":"ui:stats_bar/bar_num","color":"#fffff9"},"[",{"score":{"name":"#PERC","objective":"temp"}},".",{"score":{"name":"#PERC_POINT","objective":"temp"}},{"score":{"name":"#PERC_POINT2","objective":"temp"}},"%]"],[{"score":{"name":"@s","objective":"exp"},"font":"ui:stats_bar/bar_num_back"},"[",{"score":{"name":"#PERC","objective":"temp"}},".",{"score":{"name":"#PERC_POINT","objective":"temp"}},{"score":{"name":"#PERC_POINT2","objective":"temp"}},"%]"],{"text":"96","font":"space:default"},{"text":"3","font":"ui:stats_bar/hp_mp"},{"text":"A7","font":"space:default"},{"nbt":"Inventory[{Slot:103b}].tag.buff[].icon","entity":"@s","interpret":true,"font":"skill:buff"},{"nbt":"Inventory[{Slot:103b}].tag.buff[].icon","entity":"@s","interpret":true,"font":"skill:buff_back"},{"nbt":"Inventory[{Slot:103b}].tag.buff[].mask","entity":"@s","interpret":true,"font":"skill:buff_mask"},{"nbt":"Inventory[{Slot:103b}].tag.buff[].mask","entity":"@s","interpret":true,"font":"skill:buff_back"},{"text":"\uF82A\uF828\uF827","font":"space:default"}]
+			title @s actionbar [{"text":"A83","font":"space:default"},{"text":"4","font":"ui:stats_bar/hp_mp"},{"text":"92","font":"space:default"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num_back"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num"},{"score":{"name":"@s","objective":"level"},"font":"ui:stats_bar/lv_num_back2"},{"text":"\uF822","font":"space:default"},{"text":"0","font":"ui:stats_bar/hp_mp","shadow_color":0},{"text":"CA86","font":"space:default"},{"nbt":"hp[0]","storage":"bar:main","font":"ui:stats_bar/hp1","plain":true,"shadow_color":0},{"text":"1","font":"space:default"},{"nbt":"hp[1]","storage":"bar:main","font":"ui:stats_bar/hp10","plain":true,"shadow_color":0},{"nbt":"hp[2]","storage":"bar:main","font":"ui:stats_bar/hp100","plain":true,"shadow_color":0},{"nbt":"hp[0]","storage":"bar:main","font":"ui:stats_bar/bar_back1"},{"nbt":"hp[1]","storage":"bar:main","font":"ui:stats_bar/bar_back10"},{"nbt":"hp[2]","storage":"bar:main","font":"ui:stats_bar/bar_back100"},{"text":"\uF828\uF827","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num","shadow_color":0},{"score":{"name":"@s","objective":"hp"}},"/",{"score":{"name":"@s","objective":"hp_max"}},"]"],{"text":"87","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num_back"},{"score":{"name":"@s","objective":"hp"}},"/",{"score":{"name":"@s","objective":"hp_max"}},"]"],{"text":"\uF82B\uF829\uF828\uF821","font":"space:default"},{"nbt":"mp[0]","storage":"bar:main","font":"ui:stats_bar/mp1","plain":true,"shadow_color":0},{"text":"1","font":"space:default"},{"nbt":"mp[1]","storage":"bar:main","font":"ui:stats_bar/mp10","plain":true,"shadow_color":0},{"nbt":"mp[2]","storage":"bar:main","font":"ui:stats_bar/mp100","plain":true,"shadow_color":0},{"nbt":"mp[0]","storage":"bar:main","font":"ui:stats_bar/bar_back1"},{"nbt":"mp[1]","storage":"bar:main","font":"ui:stats_bar/bar_back10"},{"nbt":"mp[2]","storage":"bar:main","font":"ui:stats_bar/bar_back100"},{"text":"\uF829\uF822","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num","shadow_color":0},{"score":{"name":"@s","objective":"mp"}},"/",{"score":{"name":"@s","objective":"mp_max"}},"]"],{"text":"92","font":"space:default"},[{"text":"[","font":"ui:stats_bar/bar_num_back"},{"score":{"name":"@s","objective":"mp"}},"/",{"score":{"name":"@s","objective":"mp_max"}},"]"],{"text":"B97","font":"space:default"},{"text":"1","font":"ui:stats_bar/hp_mp"},{"text":"CA9","font":"space:default"},{"nbt":"hp_flash","storage":"bar:main","font":"ui:stats_bar/bar_flash","interpret":true},{"text":"2","font":"space:default"},{"nbt":"mp_flash","storage":"bar:main","font":"ui:stats_bar/bar_flash","interpret":true},{"text":"2","font":"ui:stats_bar/hp_mp","shadow_color":0},{"text":"B987","font":"space:default"},{"nbt":"exp[0]","storage":"bar:main","font":"ui:stats_bar/exp1","plain":true,"shadow_color":0},{"text":"1","font":"space:default"},{"nbt":"exp[1]","storage":"bar:main","font":"ui:stats_bar/exp10","plain":true,"shadow_color":0},{"nbt":"exp[2]","storage":"bar:main","font":"ui:stats_bar/exp100","plain":true,"shadow_color":0},{"nbt":"exp[0]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back1"},{"nbt":"exp[1]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back10"},{"nbt":"exp[2]","storage":"bar:main","font":"ui:stats_bar/exp_bar_back100"},{"text":"\uF829\uF826","font":"space:default"},[{"score":{"name":"@s","objective":"exp"},"font":"ui:stats_bar/bar_num","shadow_color":0},"[",{"score":{"name":"#PERC","objective":"temp"}},".",{"score":{"name":"#PERC_POINT","objective":"temp"}},{"score":{"name":"#PERC_POINT2","objective":"temp"}},"%]"],[{"score":{"name":"@s","objective":"exp"},"font":"ui:stats_bar/bar_num_back"},"[",{"score":{"name":"#PERC","objective":"temp"}},".",{"score":{"name":"#PERC_POINT","objective":"temp"}},{"score":{"name":"#PERC_POINT2","objective":"temp"}},"%]"],{"text":"96","font":"space:default"},{"text":"3","font":"ui:stats_bar/hp_mp"},{"text":"A7","font":"space:default"},{"nbt":"equipment.head.components.minecraft:custom_data.buff[].icon","entity":"@s","interpret":true,"font":"skill:buff","shadow_color":0},{"nbt":"equipment.head.components.minecraft:custom_data.buff[].icon","entity":"@s","interpret":true,"font":"skill:buff_back"},{"nbt":"equipment.head.components.minecraft:custom_data.buff[].mask","entity":"@s","interpret":true,"font":"skill:buff_mask","shadow_color":0},{"nbt":"equipment.head.components.minecraft:custom_data.buff[].mask","entity":"@s","interpret":true,"font":"skill:buff_back"},{"text":"\uF82A\uF828\uF827","font":"space:default"}]
+		}
+		
+		func set_hp_flash()
+		{
+			scoreboard players operation #GLOBAL temp = @s hp_flash
+			scoreboard players operation #GLOBAL temp %= #4 const
+			execute if score #GLOBAL temp matches 0..1 run data modify storage bar:main hp_flash set value "0"
+			execute if score #GLOBAL temp matches 2..3 run data modify storage bar:main hp_flash set value "2"
+		}
+		
+		func set_mp_flash()
+		{
+			scoreboard players operation #GLOBAL temp = @s mp_flash
+			scoreboard players operation #GLOBAL temp %= #4 const
+			execute if score #GLOBAL temp matches 0..1 run data modify storage bar:main mp_flash set value "0"
+			execute if score #GLOBAL temp matches 2..3 run data modify storage bar:main mp_flash set value "2"
 		}
 		
 		folder get_exp_show()
@@ -733,7 +800,7 @@ namespace bar_display()
 			execute if block ~ ~ ~ #minecraft:climbable if score @s hp_recover_time_l matches 1.. run scoreboard players operation @s next_hp_recover = @s hp_recover_time_l
 			
 			scoreboard players operation #GLOBAL temp = @s hp_recovery
-			execute on vehicle store result score #GLOBAL temp run data get entity @s item.tag.hp
+			execute on vehicle store result score #GLOBAL temp run data get entity @s item.components.minecraft:custom_data.hp
 			scoreboard players operation @s hp += #GLOBAL temp
 			scoreboard players operation @s hp < @s hp_max
 			
@@ -840,104 +907,104 @@ namespace bar_display()
 				
 				func 0_3()
 				{
-					execute if score @s hp_level matches 0 run data modify entity @s text set value '{"text":"0","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 1 run data modify entity @s text set value '{"text":"1","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 2 run data modify entity @s text set value '{"text":"2","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 3 run data modify entity @s text set value '{"text":"3","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 0 run data modify entity @s text set value {"text":"0","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 1 run data modify entity @s text set value {"text":"1","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 2 run data modify entity @s text set value {"text":"2","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 3 run data modify entity @s text set value {"text":"3","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 4_7()
 				{
-					execute if score @s hp_level matches 4 run data modify entity @s text set value '{"text":"4","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 5 run data modify entity @s text set value '{"text":"5","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 6 run data modify entity @s text set value '{"text":"6","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 7 run data modify entity @s text set value '{"text":"7","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 4 run data modify entity @s text set value {"text":"4","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 5 run data modify entity @s text set value {"text":"5","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 6 run data modify entity @s text set value {"text":"6","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 7 run data modify entity @s text set value {"text":"7","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 8_11()
 				{
-					execute if score @s hp_level matches 8 run data modify entity @s text set value '{"text":"8","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 9 run data modify entity @s text set value '{"text":"9","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 10 run data modify entity @s text set value '{"text":"A","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 11 run data modify entity @s text set value '{"text":"B","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 8 run data modify entity @s text set value {"text":"8","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 9 run data modify entity @s text set value {"text":"9","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 10 run data modify entity @s text set value {"text":"A","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 11 run data modify entity @s text set value {"text":"B","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 12_15()
 				{
-					execute if score @s hp_level matches 12 run data modify entity @s text set value '{"text":"C","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 13 run data modify entity @s text set value '{"text":"D","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 14 run data modify entity @s text set value '{"text":"E","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 15 run data modify entity @s text set value '{"text":"F","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 12 run data modify entity @s text set value {"text":"C","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 13 run data modify entity @s text set value {"text":"D","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 14 run data modify entity @s text set value {"text":"E","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 15 run data modify entity @s text set value {"text":"F","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 16_19()
 				{
-					execute if score @s hp_level matches 16 run data modify entity @s text set value '{"text":"G","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 17 run data modify entity @s text set value '{"text":"H","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 18 run data modify entity @s text set value '{"text":"I","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 19 run data modify entity @s text set value '{"text":"J","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 16 run data modify entity @s text set value {"text":"G","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 17 run data modify entity @s text set value {"text":"H","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 18 run data modify entity @s text set value {"text":"I","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 19 run data modify entity @s text set value {"text":"J","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 20_23()
 				{
-					execute if score @s hp_level matches 20 run data modify entity @s text set value '{"text":"K","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 21 run data modify entity @s text set value '{"text":"L","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 22 run data modify entity @s text set value '{"text":"M","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 23 run data modify entity @s text set value '{"text":"N","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 20 run data modify entity @s text set value {"text":"K","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 21 run data modify entity @s text set value {"text":"L","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 22 run data modify entity @s text set value {"text":"M","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 23 run data modify entity @s text set value {"text":"N","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 24_27()
 				{
-					execute if score @s hp_level matches 24 run data modify entity @s text set value '{"text":"O","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 25 run data modify entity @s text set value '{"text":"P","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 26 run data modify entity @s text set value '{"text":"Q","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 27 run data modify entity @s text set value '{"text":"R","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 24 run data modify entity @s text set value {"text":"O","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 25 run data modify entity @s text set value {"text":"P","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 26 run data modify entity @s text set value {"text":"Q","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 27 run data modify entity @s text set value {"text":"R","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 28_31()
 				{
-					execute if score @s hp_level matches 28 run data modify entity @s text set value '{"text":"S","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 29 run data modify entity @s text set value '{"text":"T","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 30 run data modify entity @s text set value '{"text":"U","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 31 run data modify entity @s text set value '{"text":"V","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 28 run data modify entity @s text set value {"text":"S","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 29 run data modify entity @s text set value {"text":"T","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 30 run data modify entity @s text set value {"text":"U","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 31 run data modify entity @s text set value {"text":"V","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 32_35()
 				{
-					execute if score @s hp_level matches 32 run data modify entity @s text set value '{"text":"W","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 33 run data modify entity @s text set value '{"text":"X","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 34 run data modify entity @s text set value '{"text":"Y","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 35 run data modify entity @s text set value '{"text":"Z","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 32 run data modify entity @s text set value {"text":"W","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 33 run data modify entity @s text set value {"text":"X","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 34 run data modify entity @s text set value {"text":"Y","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 35 run data modify entity @s text set value {"text":"Z","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 36_39()
 				{
-					execute if score @s hp_level matches 36 run data modify entity @s text set value '{"text":"a","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 37 run data modify entity @s text set value '{"text":"b","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 38 run data modify entity @s text set value '{"text":"c","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 39 run data modify entity @s text set value '{"text":"d","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 36 run data modify entity @s text set value {"text":"a","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 37 run data modify entity @s text set value {"text":"b","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 38 run data modify entity @s text set value {"text":"c","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 39 run data modify entity @s text set value {"text":"d","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 40_43()
 				{
-					execute if score @s hp_level matches 40 run data modify entity @s text set value '{"text":"e","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 41 run data modify entity @s text set value '{"text":"f","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 42 run data modify entity @s text set value '{"text":"g","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 43 run data modify entity @s text set value '{"text":"h","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 40 run data modify entity @s text set value {"text":"e","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 41 run data modify entity @s text set value {"text":"f","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 42 run data modify entity @s text set value {"text":"g","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 43 run data modify entity @s text set value {"text":"h","font":"ui:player_hp","color":"#000016"}
 				}
 				
 				func 44_46()
 				{
-					execute if score @s hp_level matches 44 run data modify entity @s text set value '{"text":"i","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 45 run data modify entity @s text set value '{"text":"j","font":"ui:player_hp","color":"#000016"}'
-					execute if score @s hp_level matches 46 run data modify entity @s text set value '{"text":"k","font":"ui:player_hp","color":"#000016"}'
+					execute if score @s hp_level matches 44 run data modify entity @s text set value {"text":"i","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 45 run data modify entity @s text set value {"text":"j","font":"ui:player_hp","color":"#000016"}
+					execute if score @s hp_level matches 46 run data modify entity @s text set value {"text":"k","font":"ui:player_hp","color":"#000016"}
 				}
 			}
 		}
 		
 		func spawn()
 		{
-			summon text_display 250 0 0 {teleport_duration:1,background:0,billboard:"center",Tags:["head_hp"]}
+			summon text_display 250 0 0 {teleport_duration:1,background:0,billboard:"center",brightness:{sky:15,block:15},Tags:["head_hp"]}
 			data remove storage bar:main head[0]
 			execute if data storage bar:main head[0] run function ARG(_PATH)spawn
 		}
