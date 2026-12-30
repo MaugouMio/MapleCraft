@@ -36,8 +36,14 @@ namespace mob()
 		{
 			execute store result score #GLOBAL temp run scoreboard players add @s spawn_alpha 1
 			execute if score @s spawn_alpha matches 1 on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)set_model
-			execute if score @s spawn_alpha matches ..9 on passengers if entity @s[type=item_display,tag=mob_model] store result entity @s item.components.minecraft:potion_contents.custom_color int 10 run scoreboard players get #GLOBAL temp
+			execute if score @s spawn_alpha matches ..9 on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)fade_in
 			execute if score @s spawn_alpha matches 10 run function ARG(_PATH)run
+		}
+		
+		func fade_in()
+		{
+			execute store result entity @s item.components.minecraft:potion_contents.custom_color int 10 run scoreboard players get #GLOBAL temp
+			execute store result entity @s shadow_strength float 0.1 run scoreboard players get #GLOBAL temp
 		}
 		
 		func set_model()
@@ -109,6 +115,7 @@ namespace mob()
 			# 召喚的怪物不會經過淡入流程，這邊要再做一次模型設定
 			execute unless score @s base_model matches 1.. run function ARG(_PATH)set_model
 			data modify entity @s item.components.minecraft:potion_contents.custom_color set value -1
+			data modify entity @s shadow_strength set value 1.0f
 		}
 	}
 	
@@ -253,7 +260,7 @@ namespace mob()
 		# 積木泥人 LDPQ
 		# print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300009"))
 		# 泥人領導者 LDPQ
-		print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300010"))
+		# print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300010"))
 		# 妖魔 LDPQ
 		# print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300015"))
 		# 進化妖魔 LDPQ
@@ -261,7 +268,7 @@ namespace mob()
 		# 妖魔隊長 LDPQ
 		# print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300017"))
 		# 機械鯨魚王
-		# print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300012"))
+		print("execute rotated ~ 0 positioned ^ ^ ^5 align y run", spawn_mob("9300012"))
 		```
 	}
 }
