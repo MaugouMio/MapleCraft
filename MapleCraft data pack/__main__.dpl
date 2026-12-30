@@ -133,6 +133,7 @@ namespace main()
 		function loop:schedule_1s/run
 		function loop:schedule_10s/run
 		function loop:schedule_1d/run
+		schedule function mob:ai/tick 4t replace
 	}
 	
 	func main()
@@ -1509,6 +1510,9 @@ namespace main()
 	func load()
 	{
 		data modify block 250 0 0 allow_op_features set value 1b
+		scoreboard objectives add ai_slot dummy
+		scoreboard objectives add target_id dummy
+		schedule function mob:ai/tick 4t replace
 	}
 }
 

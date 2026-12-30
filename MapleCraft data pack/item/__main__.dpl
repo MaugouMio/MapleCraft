@@ -239,6 +239,7 @@ namespace item()
 		func set_meso()
 		{
 			execute store result score #GLOBAL temp run data get entity @s Item.components.minecraft:attribute_modifiers[0].amount 1000
+			data modify entity @s Item.components.minecraft:custom_model_data set value {floats:[0f]}
 			execute store result entity @s Item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #GLOBAL temp *= #WORLD_MESO_RATE const
 		}
 		

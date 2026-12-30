@@ -26,6 +26,7 @@ layout(location = 1) out float cylindricalVertexDistance;
 
 layout(location = 2) out vec4 vertexColor;
 layout(location = 3) out vec2 texCoord0;
+layout(location = 4) flat out int isWorld;
 
 void main() {
     vec3 offsetPosition = Position;
@@ -80,4 +81,5 @@ void main() {
     vertexColor = finalColor;
 #endif
     texCoord0 = UV0;
+    isWorld = int(ProjMat[2][3] != 0.0);
 }

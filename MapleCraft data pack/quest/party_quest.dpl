@@ -835,7 +835,7 @@ namespace party_quest() as virtual
 							
 							print("execute positioned -1510 50 10 run", spawn_mob("9300003"))
 							```
-							execute as @e[type=ocelot,tag=new_enemy,tag=kpq_mob] run function mob:setting/run
+							execute as @e[type=wandering_trader,tag=new_enemy,tag=kpq_mob] run function mob:setting/run
 							
 							forceload remove -1530 1 -1490 21
 						}
@@ -1823,7 +1823,7 @@ namespace party_quest() as virtual
 				{
 					func loop()
 					{
-						execute as @e[type=ocelot,tag=ldpq_eye,tag=!new_enemy] unless score @s kb_time matches 1.. unless score @s stun_time matches 1.. run function ARG(_PATH)run_ai
+						execute as @e[type=wandering_trader,tag=ldpq_eye,tag=!new_enemy] unless score @s kb_time matches 1.. unless score @s stun_time matches 1.. run function ARG(_PATH)run_ai
 						schedule function ARG(_PATH)loop 1t
 					}
 					
@@ -1925,14 +1925,14 @@ namespace party_quest() as virtual
 						
 						execute unless score @s eye_move_dir matches 0 run function ARG(_PATH)rotate
 						execute if score @s eye_move_dir matches 0 run function ARG(_PATH)check_face
-						execute on controller run scoreboard players set @s action_frame -1
+						execute on passengers if entity @s[type=item_display,tag=mob_model] run scoreboard players set @s action_frame -1
 					}
 					
 					func rotate()
 					{
 						scoreboard players operation @s eye_move_dir *= #-1 const
 						execute at @s run tp @s ~ ~ ~ ~180 0
-						execute at @s on controller run tp @s ~ ~ ~ ~ ~
+						execute at @s on passengers if entity @s[type=item_display,tag=mob_model] run rotate @s ~ ~
 					}
 					
 					func face_after_hit()
@@ -1956,14 +1956,14 @@ namespace party_quest() as virtual
 					func face_zpositive()
 					{
 						data modify entity @s Rotation set value [0f,0f]
-						execute on controller run data modify entity @s Rotation set value [0f,0f]
+						execute on passengers if entity @s[type=item_display,tag=mob_model] run data modify entity @s Rotation set value [0f,0f]
 						scoreboard players set @s eye_move_dir 1
 					}
 					
 					func face_znegative()
 					{
 						data modify entity @s Rotation set value [180f,0f]
-						execute on controller run data modify entity @s Rotation set value [180f,0f]
+						execute on passengers if entity @s[type=item_display,tag=mob_model] run data modify entity @s Rotation set value [180f,0f]
 						scoreboard players set @s eye_move_dir -1
 					}
 					
@@ -2667,7 +2667,7 @@ namespace party_quest() as virtual
 						schedule function ARG(_PATH)run 1s
 						
 						# 借用來讓怪物隨機時間往玩家靠近，避免整天打不到
-						execute as @e[type=ocelot,tag=ldpq_s7_tp] unless score @s kb_time matches 1.. at @s run function ARG(_PATH)rand_move
+						execute as @e[type=wandering_trader,tag=ldpq_s7_tp] unless score @s kb_time matches 1.. at @s run function ARG(_PATH)rand_move
 					}
 					
 					func countdown()

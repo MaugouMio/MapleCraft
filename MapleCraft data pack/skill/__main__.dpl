@@ -116,7 +116,7 @@ namespace attack_skill_template(skill_id) as virtual
 		# player hand height
 		execute store result score #POSY temp run data get entity @s Pos[1] 10
 		scoreboard players add #POSY temp 12
-		execute as @e[type=ocelot,tag=target] at @s run function ARG(_PATH)hit
+		execute as @e[type=wandering_trader,tag=target] at @s run function ARG(_PATH)hit
 		```
 		# mp eater
 		if "ARG(skill_id)"[0] == "2":
@@ -128,7 +128,7 @@ namespace attack_skill_template(skill_id) as virtual
 	func hit_effect()
 	{
 		execute store result score #GLOBAL ARG(skill_id)_eid run time query gametime
-		execute as @e[type=ocelot] if score @s ARG(skill_id)_eid = #GLOBAL ARG(skill_id)_eid at @s run function ARG(_PATH)perform_effect
+		execute as @e[type=wandering_trader] if score @s ARG(skill_id)_eid = #GLOBAL ARG(skill_id)_eid at @s run function ARG(_PATH)perform_effect
 	}
 	
 	func perform_effect()
@@ -163,8 +163,9 @@ namespace attack_skill_template(skill_id) as virtual
 	{
 		function skill:rand_anger_time
 
-		data modify storage skill:main damage_info.attacker set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker
-		execute on controller run function skill:set_mob_target
+		execute store result score @s target_id run data get entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker_id
+		data modify entity @s equipment.head.components.minecraft:custom_data.target_uuid set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker
+		execute unless score @s kb_time matches 1.. unless score @s stun_time matches 1.. run function skill:set_mob_target
 	}
 	
 	func facing_effect()
@@ -352,7 +353,7 @@ namespace bullet_skill_template(skill_id) as virtual
 		# player hand height
 		execute store result score #POSY temp run data get entity @s Pos[1] 10
 		scoreboard players add #POSY temp 12
-		execute as @e[type=ocelot,tag=target] at @s run function ARG(_PATH)hit
+		execute as @e[type=wandering_trader,tag=target] at @s run function ARG(_PATH)hit
 		```
 		if "ARG(skill_id)" == "4101005":
 			print("scoreboard players operation @s hp += #DRAIN_AMOUNT temp")
@@ -367,7 +368,7 @@ namespace bullet_skill_template(skill_id) as virtual
 	func hit_effect()
 	{
 		execute store result score #GLOBAL ARG(skill_id)_eid run time query gametime
-		execute as @e[type=ocelot] if score @s ARG(skill_id)_eid = #GLOBAL ARG(skill_id)_eid at @s run function ARG(_PATH)perform_effect
+		execute as @e[type=wandering_trader] if score @s ARG(skill_id)_eid = #GLOBAL ARG(skill_id)_eid at @s run function ARG(_PATH)perform_effect
 	}
 	
 	func perform_effect()
@@ -402,8 +403,9 @@ namespace bullet_skill_template(skill_id) as virtual
 	{
 		function skill:rand_anger_time
 
-		data modify storage skill:main damage_info.attacker set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker
-		execute on controller run function skill:set_mob_target
+		execute store result score @s target_id run data get entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker_id
+		data modify entity @s equipment.head.components.minecraft:custom_data.target_uuid set from entity @s equipment.head.components.minecraft:custom_data.ARG(skill_id)_effect_queue[0].attacker
+		execute unless score @s kb_time matches 1.. unless score @s stun_time matches 1.. run function skill:set_mob_target
 	}
 	
 	func facing_effect()
@@ -1033,7 +1035,7 @@ namespace skill()
 					func check_on_ground()
 					{
 						execute if entity @s[nbt={OnGround:1b}] run function ARG(_PATH)run
-						execute unless entity @s[nbt={OnGround:1b}] as @e[type=ocelot,tag=target] run function skill:enemy_search/clear
+						execute unless entity @s[nbt={OnGround:1b}] as @e[type=wandering_trader,tag=target] run function skill:enemy_search/clear
 					}
 					
 					func run_swing()
@@ -1291,7 +1293,7 @@ namespace skill()
 	{
 		func schedule_1s()
 		{
-			execute as @e[type=ocelot,tag=!dead] run function ARG(_PATH)enemy
+			execute as @e[type=wandering_trader,tag=!dead] run function ARG(_PATH)enemy
 			execute as @a[scores={debuff_count=1..}] at @s run function ARG(__PATH)update_negative/run
 			scoreboard players remove @a[scores={tired_time=1..}] tired_time 1
 			execute as @e[type=marker,tag=box_spawner] run function skill:6/0/0/1000/box/respawn/check
@@ -1308,7 +1310,6 @@ namespace skill()
 		func schedule_1d()
 		{
 			scoreboard players set #BULLET_ID number 1
-			execute as @e[type=zombified_piglin] run data modify entity @s anger_end_time set value 9223372036854775807L
 		}
 	}
 		
@@ -1445,9 +1446,10 @@ namespace skill()
 			execute as @e[type=text_display,scores={type=1}] run function ARG(_PATH)font_effect_update/check
 			execute as @e[type=item_display,tag=bullet] run function skill:bullet/check
 			execute as @e[type=item_display,tag=model_animation] run function ARG(_PATH)model_animation_update
+			execute as @e[type=item_display,tag=dead_model] at @s run function ARG(_PATH)dead_model_update
 			execute as @e[type=item_display,tag=afterimage] run function skill:afterimage/update
 			execute as @e[type=item_display,tag=box] run function skill:6/0/0/1000/box/update/check
-			execute as @e[type=ocelot,scores={spawn_alpha=1..}] run function ARG(_PATH)enemy/run
+			execute as @e[type=wandering_trader,scores={spawn_alpha=1..}] run function ARG(_PATH)enemy/run
 			
 			execute as @a[scores={action_time=1..}] run function ARG(_PATH)action/countdown
 			execute as @a[scores={teleport_time=1..}] run function ARG(_PATH)tp_countdown
@@ -1487,11 +1489,29 @@ namespace skill()
 			execute if score @s life = @s max_life run kill @s
 		}
 		
+		func dead_model_update()
+		{
+			scoreboard players add @s life 1
+			execute if entity @s[tag=!objmc] if score @s life matches 4 run function ARG(_PATH)dead_model_step2
+			execute if score @s life >= @s max_life run function ARG(_PATH)dead_model_kill
+		}
+		
+		func dead_model_step2()
+		{
+			data merge entity @s {start_interpolation:0,interpolation_duration:6,transformation:{scale:[5.0f,5.0f,5.0f],translation:[-1.370f,-0.122f,0.0f],left_rotation:[0.0f,0.0f,0.7071f,0.7071f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+		}
+		
+		func dead_model_kill()
+		{
+			execute if entity @s[tag=!objmc] run particle minecraft:poof ~ ~0.4 ~ 0.3 0.3 0.3 0.02 6
+			kill @s
+		}
+		
 		folder enemy()
 		{
 			func run()
 			{
-				# kb_time, push_time 是貓跟豬人同步的，顏色與 status 變更則由貓計算完傳數值給豬人
+				# kb_time, push_time 是基底與模型同步的，顏色與 status 變更則由基底計算完傳數值給模型展示實體
 				scoreboard players set #STATUS temp -1
 				
 				execute unless score @s kb_time matches 1.. if entity @s[tag=!dead] run function ARG(_PATH)status_change/check
@@ -1499,22 +1519,22 @@ namespace skill()
 				execute if score @s stun_time matches 1.. run function ARG(_PATH)mob_effect/stun/countdown
 
 				execute store result score #FACING temp run data get entity @s Rotation[0] 100
-				execute on controller run function ARG(_PATH)piglin
+				execute on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)model
 				
 				execute if score @s kb_time matches 1.. run function ARG(_PATH)kb/countdown
 				execute if score @s pushed_time matches 1.. run function ARG(_PATH)push_countdown
 			}
 			
-			func piglin()
+			func model()
 			{
-				# STATUS temp 先由貓計算結果，然後換豬人來取值
+				# STATUS temp 先由基底計算結果，然後換模型展示實體來取值
 				execute if score #STATUS temp matches 0.. unless score @s status = #STATUS temp run function ARG(_PATH)status_change/change
 				execute if score @s action_frame_max matches 2.. unless entity @s[scores={kb_time=1..,status=..3}] run function ARG(_PATH)status_change/update_frame
 				
 				execute store result entity @s Rotation[0] float 0.01 run scoreboard players get #FACING temp
 				data modify entity @s Rotation[1] set value 0.0f
 				
-				execute if score @s kb_time matches 1.. run function ARG(_PATH)kb/countdown
+				execute if score @s kb_time matches 1.. run function ARG(_PATH)kb/model_countdown
 			}
 			
 			folder status_change()
@@ -1586,7 +1606,7 @@ namespace skill()
 					
 					scoreboard players operation #STATUS temp = @s base_model
 					scoreboard players operation #STATUS temp += @s action_frame_s
-					execute store result entity @s equipment.head.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s action_frame
+					execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s action_frame
 					
 					# 眼睛特殊處理
 					execute if predicate skill:close_eye unless entity @s[tag=close_eye] run function quest:party_quest/ldpq/stages/4/eyes/close
@@ -1610,7 +1630,7 @@ namespace skill()
 					scoreboard players set @s action_frame -1
 					
 					scoreboard players operation @s status = #STATUS temp
-					execute unless score @s action_frame_max matches 2.. store result entity @s equipment.head.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s base_model
+					execute unless score @s action_frame_max matches 2.. store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s base_model
 				}
 				
 				folder color()
@@ -1625,7 +1645,7 @@ namespace skill()
 						```
 						# execute unless score @s freeze_time matches 1.. unless score @s poison_time matches 1.. unless score @s burn_time matches 1.. run tag @s remove color_changed
 						execute unless score @s freeze_time matches 1.. unless score @s poison_time matches 1.. run tag @s remove color_changed
-						execute if entity @s[tag=!color_changed] on controller run data modify entity @s equipment.head.components.minecraft:potion_contents.custom_color set value -1
+						execute if entity @s[tag=!color_changed] on passengers if entity @s[type=item_display,tag=mob_model] run data modify entity @s item.components.minecraft:potion_contents.custom_color set value -1
 					}
 					
 					func other_color_check()
@@ -1634,8 +1654,8 @@ namespace skill()
 						execute if score @s freeze_time matches 1.. run scoreboard players set #GLOBAL temp 1
 						execute if score @s poison_time matches 1.. run scoreboard players set #GLOBAL temp 2
 						
-						execute if score #GLOBAL temp matches 1 on controller run function skill:mob_effect/debuff/freeze_color
-						execute if score #GLOBAL temp matches 2 on controller run function skill:mob_effect/debuff/poison_color
+						execute if score #GLOBAL temp matches 1 on passengers if entity @s[type=item_display,tag=mob_model] run function skill:mob_effect/debuff/freeze_color
+						execute if score #GLOBAL temp matches 2 on passengers if entity @s[type=item_display,tag=mob_model] run function skill:mob_effect/debuff/poison_color
 					}
 					
 					folder freeze()
@@ -1711,9 +1731,16 @@ namespace skill()
 			
 				func reset()
 				{
-					# 眼睛特殊處理，不需要豬人 AI 所以讓他保持 NoAI
-					data modify entity @s[tag=!ldpq_eye] NoAI set value 0b
 					scoreboard players reset @s kb_time
+					attribute @s minecraft:movement_speed modifier remove minecraft:kb_freeze
+					scoreboard players operation @s ai_slot = #AI_BUCKET temp
+					execute if entity @s[tag=!dead,tag=!ldpq_eye] unless score @s stun_time matches 1.. at @s run function mob:ai/update
+				}
+				
+				func model_countdown()
+				{
+					scoreboard players remove @s kb_time 1
+					scoreboard players reset @s[scores={kb_time=0}] kb_time
 				}
 			}
 			
@@ -2457,16 +2484,16 @@ namespace skill()
 			func execute()
 			{
 				# simulating sector detection, larger y axis detection on further distance
-				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 				execute unless score #CUR_DISTANCE temp matches 5.. run function ARG(_PATH)check_height
 				scoreboard players add #CUR_DISTANCE temp 1
 			}
 			
 			func check_height()
 			{
-				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.575,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.375,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.3,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.1,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 			}
 			
 			func try_mark()
@@ -2501,16 +2528,16 @@ namespace skill()
 			func execute()
 			{
 				# simulating sector detection, larger y axis detection on further distance
-				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 				execute unless score #CUR_DISTANCE temp matches 5.. run function ARG(_PATH)check_height
 				scoreboard players add #CUR_DISTANCE temp 1
 			}
 			
 			func check_height()
 			{
-				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.575,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.375,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.3,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.1,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 			}
 			
 			func try_mark()
@@ -2561,16 +2588,16 @@ namespace skill()
 			func execute()
 			{
 				# simulating sector detection, larger y axis detection on further distance
-				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #CUR_DISTANCE temp matches 5.. positioned ~-1.2 ~-1.2 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 				execute unless score #CUR_DISTANCE temp matches 5.. run function ARG(_PATH)check_height
 				scoreboard players add #CUR_DISTANCE temp 1
 			}
 			
 			func check_height()
 			{
-				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.575,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.375,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
-				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=3.175,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 0 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=1.3,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 1 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.1,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
+				execute if score #SEARCH_HEIGHT temp matches 2 positioned ~-1.2 ~-0.3 ~-1.2 as @e[type=interaction,tag=enemy,tag=!target,tag=!dead,dx=1.4,dy=2.9,dz=1.4] positioned as 00000000-0000-0003-0000-000000000003 unless entity @s[distance=100.2..] run function ARG(_PATH)try_mark
 			}
 			
 			func record_first()
@@ -3470,8 +3497,6 @@ namespace skill()
 			# calculate hit height
 			scoreboard players operation #MAX_HEIGHT temp = #NUMBER_HEIGHT temp
 			scoreboard players operation #MAX_HEIGHT temp /= #10 const
-			# riding ocelot makes it 0.2625 block higher
-			scoreboard players add #MAX_HEIGHT temp 2
 			scoreboard players operation #OFFSET_Y temp = #POSY temp
 			execute store result score #POSY2 temp run data get entity @s Pos[1] 10
 			scoreboard players operation #OFFSET_Y temp -= #POSY2 temp
@@ -3523,7 +3548,7 @@ namespace skill()
 
 				# 透過顏色控制 shader 調整顯示高度
 				data modify storage bar:main mob_hp_color set from entity @s equipment.head.components.minecraft:custom_data.offset_color
-				data modify block 250 0 0 front_text.messages[0] set value [{"nbt":"mob_hp_color","storage":"bar:main","interpret":true},{"text":"FF","font":"space:default"},{"nbt":"mob_hp","storage":"bar:main","font":"ui:mob_hp"},{"text":"FF","font":"space:default"}]
+				data modify block 250 0 0 front_text.messages[0] set value [{"nbt":"mob_hp_color","storage":"bar:main","interpret":true},{"text":"FF","font":"space:default"},{"nbt":"mob_hp","storage":"bar:main","interpret":true,"font":"ui:mob_hp"},{"text":"FF","font":"space:default"}]
 				execute unless score #SILENT_UPDATE_HP temp matches 2 run data modify entity @s CustomName set from block 250 0 0 front_text.messages[0]
 				data modify entity @s equipment.head.components.minecraft:custom_data.health_bar set from block 250 0 0 front_text.messages[0]
 				
@@ -3962,8 +3987,8 @@ namespace skill()
 
 			func freeze_color()
 			{
-				data modify entity @s[tag=!objmc] equipment.head.components.minecraft:potion_contents.custom_color set value 12580095
-				data modify entity @s[tag=objmc] equipment.head.components.minecraft:potion_contents.custom_color set value 150
+				data modify entity @s[tag=!objmc] item.components.minecraft:potion_contents.custom_color set value 12580095
+				data modify entity @s[tag=objmc] item.components.minecraft:potion_contents.custom_color set value 150
 			}
 			
 			func poison()
@@ -3981,10 +4006,10 @@ namespace skill()
 			{
 				tag @s add color_changed
 				scoreboard players set @s next_poison 20
-				execute on controller run function ARG(_PATH)poison_color
+				execute on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)poison_color
 				
 				scoreboard players operation #BIND_PLAYER number = @s number
-				execute positioned ~ ~0.2625 ~ summon item_display run function ARG(_PATH)bind_poison
+				execute summon item_display run function ARG(_PATH)bind_poison
 			}
 			
 			func bind_poison()
@@ -3997,8 +4022,8 @@ namespace skill()
 
 			func poison_color()
 			{
-				data modify entity @s[tag=!objmc] equipment.head.components.minecraft:potion_contents.custom_color set value 2779438
-				data modify entity @s[tag=objmc] equipment.head.components.minecraft:potion_contents.custom_color set value 151
+				data modify entity @s[tag=!objmc] item.components.minecraft:potion_contents.custom_color set value 2779438
+				data modify entity @s[tag=objmc] item.components.minecraft:potion_contents.custom_color set value 151
 			}
 			
 			func stun()
@@ -4012,7 +4037,7 @@ namespace skill()
 				attribute @s minecraft:movement_speed modifier add 98fb435b-7645-4b76-8504-ee4f9e13fdec -100.0 add_value
 
 				scoreboard players operation #BIND_PLAYER number = @s number
-				execute positioned ~ ~0.2625 ~ summon item_display run function ARG(_PATH)bind_stun
+				execute summon item_display run function ARG(_PATH)bind_stun
 			}
 			
 			func bind_stun()
@@ -4028,8 +4053,19 @@ namespace skill()
 		{
 			function ARG(_PATH)play_die_sound/run
 			execute if entity @s[tag=dead_effect] run function ARG(_PATH)dead_effect/check
+			execute on passengers if entity @s[type=item_display,tag=mob_model,tag=!objmc] run function ARG(_PATH)dead_model_start
 			execute on passengers unless score @s max_life matches 1.. run kill @s
 			kill @s
+		}
+		
+		func dead_model_start()
+		{
+			tag @s remove enemy
+			tag @s remove mob_model
+			tag @s add dead_model
+			scoreboard players set @s life 0
+			scoreboard players set @s max_life 16
+			data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{scale:[5.0f,5.0f,5.0f],translation:[-0.969f,0.847f,0.0f],left_rotation:[0.0f,0.0f,0.3827f,0.9239f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
 		}
 		
 		folder dead_effect()
@@ -4065,7 +4101,7 @@ namespace skill()
 					for i in range(10):
 						print(spawn_mob("0210100", is_summon=True))
 					```
-					execute as @e[type=ocelot,tag=new_summon] run function mob:setting/run
+					execute as @e[type=wandering_trader,tag=new_summon] run function mob:setting/run
 					kill @s
 				}
 			}
@@ -4075,19 +4111,24 @@ namespace skill()
 			{
 				func run()
 				{
-					execute on passengers if entity @s[type=zombified_piglin] run function ARG(_PATH)dead_anim
+					execute on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)dead_anim
 				}
 				
 				func dead_anim()
 				{
+					tag @s remove enemy
+					tag @s remove mob_model
+					tag @s add dead_model
+					scoreboard players set @s life 0
+					scoreboard players set @s max_life 22
 					# 統一由基底 model + 4 當死亡動畫，長度 22 frame
-					execute store result entity @s equipment.head.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players add @s base_model 4
+					execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players add @s base_model 4
 					# 計算 objmc 動畫起始時間
 					execute store result score #MODEL_COLOR temp run time query gametime
 					scoreboard players operation #MODEL_COLOR temp %= #24000 const
 					scoreboard players operation #MODEL_COLOR temp %= #22 const
 					scoreboard players operation #MODEL_COLOR temp *= #256 const
-					execute store result entity @s equipment.head.components.minecraft:potion_contents.custom_color int 1 run scoreboard players add #MODEL_COLOR temp 255
+					execute store result entity @s item.components.minecraft:potion_contents.custom_color int 1 run scoreboard players add #MODEL_COLOR temp 255
 				}
 			}
 		}
@@ -5214,7 +5255,10 @@ namespace skill()
 			scoreboard players operation #KB_TIME temp = @s kb_time
 			scoreboard players operation #STATUS temp = @s status
 			
-			execute on controller run function ARG(_PATH)sync
+			attribute @s minecraft:movement_speed modifier add minecraft:kb_freeze -100.0 add_value
+			data remove entity @s wander_target
+			
+			execute on passengers if entity @s[type=item_display,tag=mob_model] run function ARG(_PATH)sync
 		}
 		
 		func sync()
@@ -5226,15 +5270,13 @@ namespace skill()
 			execute if score #SYNC_FREEZE_COLOR temp matches 1 run function skill:mob_effect/debuff/freeze_color
 			
 			# knock_back function 裡面已經設定好面向了
-			tp @s ~ ~ ~ ~ 0
-			
-			data modify entity @s NoAI set value 1b
+			rotate @s ~ 0
 		}
 		
 		func hit_model()
 		{
 			scoreboard players set @s status 1
-			execute store result entity @s equipment.head.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s base_model
+			execute store result entity @s item.components.minecraft:custom_model_data.floats[0] float 1 run scoreboard players operation #STATUS temp += @s base_model
 			# 次元怒目哀目開眼特殊處理
 			execute if entity @s[tag=close_eye] run function quest:party_quest/ldpq/stages/4/eyes/hit
 		}
@@ -5242,9 +5284,8 @@ namespace skill()
 	
 	func set_mob_target()
 	{
-		data modify entity @s angry_at set from storage skill:main damage_info.attacker
-		data modify entity @s anger_end_time set value 9223372036854775807L
-		attribute @s minecraft:follow_range base set 40.0
+		scoreboard players operation @s ai_slot = #AI_BUCKET temp
+		execute at @s run function mob:ai/update
 	}
 	func rand_anger_time() from random().generate(10, 30, "@s anger_time");
 	
@@ -5295,9 +5336,9 @@ namespace skill()
 	# 呼叫前須先設定 #BIND_PLAYER number
 	func bind_mob()
 	{
-		execute as @e[type=ocelot,distance=..12] if score @s number = #BIND_PLAYER number run tag @s add bind
-		ride @s mount @e[type=ocelot,tag=bind,limit=1]
-		tag @e[type=ocelot,tag=bind,limit=1] remove bind
+		execute as @e[type=wandering_trader,distance=..12] if score @s number = #BIND_PLAYER number run tag @s add bind
+		ride @s mount @e[type=wandering_trader,tag=bind,limit=1]
+		tag @e[type=wandering_trader,tag=bind,limit=1] remove bind
 	}
 	
 	func spawn_loot()
