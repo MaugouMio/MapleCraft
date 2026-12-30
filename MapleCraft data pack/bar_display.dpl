@@ -953,7 +953,7 @@ namespace bar_display()
 		
 		func spawn()
 		{
-			summon text_display 250 0 0 {teleport_duration:1,background:0,billboard:"center",Tags:["head_hp"]}
+			summon text_display 250 0 0 {teleport_duration:1,background:0,billboard:"center",brightness:{sky:15,block:15},Tags:["head_hp"]}
 			data remove storage bar:main head[0]
 			execute if data storage bar:main head[0] run function ARG(_PATH)spawn
 		}
